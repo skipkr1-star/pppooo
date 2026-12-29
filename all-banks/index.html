@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="전금융금리">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<title>전 금융권 금리 비교</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --fill-strong: #E6E9EE;
+    --text: #111214;
+    --quiet: #5F656D;
+    --faint: #8C929A;
+    --key: #17325C;
+    --on-key: #FFFFFF;
+    --green: #137A4B;
+    --green-bg: rgba(19, 122, 75, 0.11);
+    --amber: #9A5B00;
+    --amber-bg: rgba(217, 138, 0, 0.14);
+    --kb: #946200;
+    --kb-bg: rgba(255, 196, 0, 0.16);
+    --kb-bar: #D99B00;
+    --red: #C62839;
+    --red-bg: rgba(198, 40, 57, 0.10);
+    --bar-default: #C9CFD8;
+    --bar-low: #137A4B;
+    --radius-card: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.07);
+      --fill-strong: rgba(255, 255, 255, 0.13);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #3164B0;
+      --on-key: #FFFFFF;
+      --green: #4BD092;
+      --green-bg: rgba(75, 208, 146, 0.16);
+      --amber: #FFC15E;
+      --amber-bg: rgba(255, 193, 94, 0.16);
+      --kb: #FFD54F;
+      --kb-bg: rgba(255, 204, 0, 0.14);
+      --kb-bar: #F5B800;
+      --red: #FF6B7D;
+      --red-bg: rgba(255, 107, 125, 0.15);
+      --bar-default: rgba(255, 255, 255, 0.22);
+      --bar-low: #4BD092;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.4;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px calc(38px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .subtitle {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .date-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Summary Cards (2 clean cards: Mortgage + Jeonse all-term combined) */
+  .summary-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 680px) {
+    .summary-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+  .summary-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .summary-label {
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 700;
+  }
+  .summary-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .summary-group + .summary-group {
+    padding-top: 9px;
+    border-top: 1px solid var(--fill);
+  }
+  .summary-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .summary-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .summary-left {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  .summary-rank {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+  .summary-row.second .summary-rank {
+    color: var(--quiet);
+  }
+  .summary-bank {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .summary-note {
+    font-size: 11.5px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .summary-rate {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--green);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .summary-row.second .summary-rate {
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .summary-rate .unit {
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 1px;
+    color: var(--quiet);
+  }
+
+  /* Main Tabs */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    padding: 5px;
+    border-radius: 999px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .tab-btn {
+    flex: 1;
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .tab-btn:active { transform: scale(0.97); }
+  .tab-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .card-note {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* Filter Chips */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .chip-group.group-primary {
+    background: rgba(30, 77, 140, 0.09);
+  }
+  .chip-group.group-secondary {
+    background: rgba(19, 122, 75, 0.09);
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+    white-space: nowrap;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip-group.group-primary .chip { color: #1E4D8C; }
+  .chip-group.group-primary .chip.active {
+    background: #1E4D8C;
+    color: #FFFFFF;
+  }
+  .chip-group.group-secondary .chip { color: #137A4B; }
+  .chip-group.group-secondary .chip.active {
+    background: #137A4B;
+    color: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    .chip-group.group-primary {
+      background: rgba(96, 154, 255, 0.14);
+    }
+    .chip-group.group-primary .chip { color: #8BB8FF; }
+    .chip-group.group-primary .chip.active {
+      background: #4A88F0;
+      color: #FFFFFF;
+    }
+    .chip-group.group-secondary {
+      background: rgba(75, 208, 146, 0.14);
+    }
+    .chip-group.group-secondary .chip { color: #67DAA5; }
+    .chip-group.group-secondary .chip.active {
+      background: #229A63;
+      color: #FFFFFF;
+    }
+  }
+
+  /* Ranked Comparison List */
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 30px 76px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    min-height: 54px;
+  }
+  .rank-row.is-low {
+    background: var(--green-bg);
+  }
+  .rank-row.is-kb {
+    background: var(--kb-bg);
+  }
+  .rank-row.is-stopped {
+    opacity: 0.62;
+  }
+  .rank-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    text-align: center;
+  }
+  .rank-row.is-low .rank-num { color: var(--green); }
+  .bank-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bank-badge {
+    display: inline-block;
+    width: fit-content;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--kb-bar);
+    color: #111214;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--bar-default);
+    transition: width 180ms ease-out;
+  }
+  .rank-row.is-low .bar-fill { background: var(--bar-low); }
+  .rank-row.is-kb .bar-fill { background: var(--kb-bar); }
+  .rate-note {
+    font-size: 11.5px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rate-col {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .rate-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .rank-row.is-low .rate-val { color: var(--green); }
+  .rate-diff {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-top: 1px;
+  }
+  .rank-row.is-low .rate-diff { color: var(--green); }
+  .stopped-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--red-bg);
+    color: var(--red);
+  }
+
+  /* Regional Footnote Box */
+  .sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .sub-grid { grid-template-columns: 1fr; }
+  }
+  .sub-item {
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .sub-bank {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sub-desc {
+    font-size: 11.5px;
+    color: var(--quiet);
+  }
+  .sub-rate {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Full Table Scroll */
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 780px;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 9px 7px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  thead th {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--quiet);
+    background: var(--fill);
+  }
+  thead th:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+  }
+  thead th:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+  tbody td.sticky-col, thead th.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--card);
+    text-align: left;
+    padding-left: 10px;
+    font-weight: 700;
+  }
+  thead th.sticky-col {
+    background: var(--fill);
+    z-index: 3;
+  }
+  td.cell-low {
+    background: var(--green-bg);
+    color: var(--green);
+    font-weight: 700;
+    border-radius: 8px;
+  }
+  td.cell-pick {
+    background: var(--amber-bg);
+    color: var(--amber);
+    font-weight: 700;
+    border-radius: 8px;
+  }
+  td.cell-stop {
+    color: var(--red);
+    font-weight: 600;
+  }
+  td.cell-kb {
+    box-shadow: inset 0 -2px 0 var(--kb-bar);
+  }
+  .cell-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--quiet);
+    margin-top: 1px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: flex; flex-direction: column; gap: 14px; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--faint);
+    padding: 4px 0 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>전 금융권 금리 비교</h1>
+        <div class="subtitle">부동산 전자계약(등기) 우대 포함 금리</div>
+      </div>
+      <div class="date-pill">기준일 2026.12.28 (월)</div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="mortgage" type="button">담보 비교</button>
+    <button class="tab-btn" data-tab="jeonse" type="button">전세 비교</button>
+    <button class="tab-btn" data-tab="table" type="button">전체 표</button>
+  </div>
+
+  <!-- 담보 비교 패널 -->
+  <section class="panel active" id="panel-mortgage">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">낮은 금리순 비교</h2>
+        <span class="card-note" id="mortgage-sub">아파트 변동금리 · 구입자금</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group group-primary" id="mortgage-product-chips">
+          <button class="chip active" data-prod="aptVar" type="button">아파트 변동</button>
+          <button class="chip" data-prod="aptFix" type="button">아파트 고정 5년</button>
+          <button class="chip" data-prod="offVar" type="button">오피스텔</button>
+        </div>
+        <div class="chip-group group-secondary" id="mortgage-purpose-chips">
+          <button class="chip active" data-purp="buy" type="button">구입자금</button>
+          <button class="chip" data-purp="life" type="button">생활자금</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="legend-dot" style="background: var(--green)"></i>최저 금리</span>
+        <span><i class="legend-dot" style="background: var(--kb-bar)"></i>국민은행(KB)</span>
+      </div>
+
+      <div class="rank-list" id="mortgage-list"></div>
+    </div>
+  </section>
+
+  <!-- 전세 비교 패널 -->
+  <section class="panel" id="panel-jeonse">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">보증기관별 낮은 금리순</h2>
+        <span class="card-note" id="jeonse-sub">주택보증(HF) · 6개월</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group group-primary" id="jeonse-guar-chips">
+          <button class="chip active" data-guar="HF" type="button">주택보증 HF</button>
+          <button class="chip" data-guar="HUG" type="button">도시보증 HUG</button>
+          <button class="chip" data-guar="SGI" type="button">서울보증 SGI</button>
+        </div>
+        <div class="chip-group group-secondary" id="jeonse-term-chips">
+          <button class="chip active" data-term="all" type="button">전체</button>
+          <button class="chip" data-term="6m" type="button">6개월</button>
+          <button class="chip" data-term="1y" type="button">1년</button>
+          <button class="chip" data-term="2y" type="button">2년</button>
+        </div>
+      </div>
+
+      <div class="card-note" id="jeonse-apply-note">신청 시기: 잔금일 30~50일 전 신청</div>
+
+      <div class="rank-list" id="jeonse-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">지방 · 특수은행 전세대출</h2>
+        <span class="card-note">하단 안내 기준</span>
+      </div>
+      <div class="sub-grid" id="jeonse-regional"></div>
+    </div>
+  </section>
+
+  <!-- 전체 표 패널 -->
+  <section class="panel" id="panel-table">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">담보대출 전체 비교표 (13개 금융권)</h2>
+        <span class="card-note">좌우로 밀어서 확인</span>
+      </div>
+      <div class="table-scroll" id="full-mortgage-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">전세대출 전체 비교표 (6개 시중은행)</h2>
+        <span class="card-note">좌우로 밀어서 확인</span>
+      </div>
+      <div class="table-scroll" id="full-jeonse-table"></div>
+    </div>
+  </section>
+
+  <div class="summary-wrap" id="summary-grid"></div>
+
+  <div class="footer-note">매주 새 금리표 사진을 보내 주시면 바로 반영해 드립니다.</div>
+</div>
+
+<script>
+const MORTGAGE_BANKS = [
+  "국민", "신한", "하나", "우리", "농협", "기업", "대구", "부산", "경남", "제일", "수협은행", "지역농협", "신협"
+];
+const OFFICETEL_BANKS = [
+  "국민", "신한", "하나", "우리", "농협", "기업", "대구", "부산", "경남", "제일", "지역농협", "금고", "신협"
+];
+
+// Each cell: { text, low (numeric for sorting), note, status ('ok'|'stop'|'na'), pick ('green'|'yellow'|null) }
+const MORTGAGE_DATA = {
+  aptVar: {
+    label: "아파트 변동금리 (6·12개월)",
+    buy: {
+      "국민": { text: "5.12", low: 5.12, note: "12개월" },
+      "신한": { text: "4.76", low: 4.76, note: "6M · MCI +0.1" },
+      "하나": { text: "4.946", low: 4.946, note: "" },
+      "우리": { text: "5.20", low: 5.20, note: "12M · MCI +0.1" },
+      "농협": { text: "4.88~5.00", low: 4.88, note: "" },
+      "기업": { text: "4.74~4.97", low: 4.74, note: "3개월" },
+      "대구": { text: "4.44", low: 4.44, note: "", pick: "green" },
+      "부산": { text: "5.12", low: 5.12, note: "12개월" },
+      "경남": { text: "5.86", low: 5.86, note: "지방 5.26%" },
+      "제일": { text: "5.14", low: 5.14, note: "6개월" },
+      "수협은행": { text: "5.96", low: 5.96, note: "3개월" },
+      "지역농협": { text: "중단", status: "stop" },
+      "신협": { text: "중단", status: "stop" }
+    },
+    life: {
+      "국민": { text: "5.32", low: 5.32, note: "12개월" },
+      "신한": { text: "5.06", low: 5.06, note: "6M · MCI +0.1" },
+      "하나": { text: "5.146", low: 5.146, note: "" },
+      "우리": { text: "5.40", low: 5.40, note: "6M · MCI +0.1" },
+      "농협": { text: "4.88~5.00", low: 4.88, note: "구입과 동일" },
+      "기업": { text: "4.91~5.15", low: 4.91, note: "3개월" },
+      "대구": { text: "4.64", low: 4.64, note: "", pick: "green" },
+      "부산": { text: "5.12", low: 5.12, note: "12개월 · 동일" },
+      "경남": { text: "5.86", low: 5.86, note: "지방 5.26% · 동일" },
+      "제일": { text: "5.14", low: 5.14, note: "6개월 · 동일" },
+      "수협은행": { text: "5.96", low: 5.96, note: "3개월 · 동일" },
+      "지역농협": { text: "중단", status: "stop" },
+      "신협": { text: "중단", status: "stop" }
+    }
+  },
+  aptFix: {
+    label: "아파트 고정금리 (5년)",
+    buy: {
+      "국민": { text: "4.96", low: 4.96, note: "주기형" },
+      "신한": { text: "4.62", low: 4.62, note: "MCI +0.1", pick: "yellow" },
+      "하나": { text: "4.693", low: 4.693, note: "주기형", pick: "yellow" },
+      "우리": { text: "4.98", low: 4.98, note: "주기형 · MCI +0.1" },
+      "농협": { text: "4.72~4.84", low: 4.72, note: "", pick: "yellow" },
+      "기업": { text: "4.66~4.89", low: 4.66, note: "주기형" },
+      "대구": { text: "4.67", low: 4.67, note: "주기형(주)" },
+      "부산": { text: "4.87", low: 4.87, note: "" },
+      "경남": { text: "5.29", low: 5.29, note: "지방 4.69%" },
+      "제일": { text: "4.95", low: 4.95, note: "" },
+      "수협은행": { text: "중단", status: "stop" },
+      "지역농협": { text: "중단", status: "stop" },
+      "신협": { text: "중단", status: "stop" }
+    },
+    life: {
+      "국민": { text: "5.16", low: 5.16, note: "주기형" },
+      "신한": { text: "4.92", low: 4.92, note: "MCI +0.1" },
+      "하나": { text: "4.893", low: 4.893, note: "" },
+      "우리": { text: "5.18", low: 5.18, note: "주기형 · MCI +0.1" },
+      "농협": { text: "4.72~4.84", low: 4.72, note: "구입과 동일", pick: "green" },
+      "기업": { text: "4.83~5.07", low: 4.83, note: "주기형" },
+      "대구": { text: "4.87", low: 4.87, note: "주기형(주)" },
+      "부산": { text: "4.87", low: 4.87, note: "구입과 동일" },
+      "경남": { text: "5.29", low: 5.29, note: "지방 4.69% · 동일" },
+      "제일": { text: "4.95", low: 4.95, note: "구입과 동일" },
+      "수협은행": { text: "중단", status: "stop" },
+      "지역농협": { text: "중단", status: "stop" },
+      "신협": { text: "중단", status: "stop" }
+    }
+  },
+  offVar: {
+    label: "오피스텔 변동금리 (일반자금)",
+    buy: {
+      "국민": { text: "5.32", low: 5.32, note: "12개월" },
+      "신한": { text: "4.93", low: 4.93, note: "6개월", pick: "green" },
+      "하나": { text: "5.213", low: 5.213, note: "MOR 6개월" },
+      "우리": { text: "5.40", low: 5.40, note: "12개월" },
+      "농협": { text: "5.83~5.95", low: 5.83, note: "" },
+      "기업": { text: "5.81~6.03", low: 5.81, note: "코티보 3개월" },
+      "대구": { text: "-", status: "na" },
+      "부산": { text: "5.17", low: 5.17, note: "5년" },
+      "경남": { text: "5.55", low: 5.55, note: "지방 4.95%" },
+      "제일": { text: "5.10", low: 5.10, note: "5년" },
+      "지역농협": { text: "-", status: "na" },
+      "금고": { text: "-", status: "na" },
+      "신협": { text: "-", status: "na" }
+    }
+  }
+};
+
+const JEONSE_BANKS = ["국민", "신한", "하나", "우리", "농협", "기업"];
+const JEONSE_DATA = {
+  HF: {
+    name: "주택보증 (HF)",
+    apply: "신청 시기: 30~50일 전 신청",
+    terms: {
+      "6m": {
+        label: "6개월",
+        rows: {
+          "국민": { text: "5.06", low: 5.06 },
+          "신한": { text: "4.66", low: 4.66 },
+          "하나": { text: "4.383", low: 4.383, pick: "yellow" },
+          "우리": { text: "4.90", low: 4.90 },
+          "농협": { text: "4.22~4.32", low: 4.22, note: "3개월", pick: "green" },
+          "기업": { text: "4.55~4.72", low: 4.55, note: "3개월" }
+        }
+      },
+      "1y": {
+        label: "1년",
+        rows: {
+          "국민": { text: "4.78", low: 4.78 },
+          "신한": { text: "-", status: "na" },
+          "하나": { text: "4.681", low: 4.681 },
+          "우리": { text: "4.78", low: 4.78 },
+          "농협": { text: "-", status: "na" },
+          "기업": { text: "-", status: "na" }
+        }
+      },
+      "2y": {
+        label: "2년",
+        rows: {
+          "국민": { text: "4.70", low: 4.70 },
+          "신한": { text: "4.47", low: 4.47 },
+          "하나": { text: "4.647", low: 4.647 },
+          "우리": { text: "5.08", low: 5.08 },
+          "농협": { text: "4.45~4.57", low: 4.45 },
+          "기업": { text: "4.87~5.04", low: 4.87 }
+        }
+      }
+    }
+  },
+  HUG: {
+    name: "도시보증 (HUG)",
+    apply: "신청 시기: 30~45일 전 신청",
+    terms: {
+      "6m": {
+        label: "6개월",
+        rows: {
+          "국민": { text: "5.05", low: 5.05 },
+          "신한": { text: "4.65", low: 4.65 },
+          "하나": { text: "4.453", low: 4.453, pick: "yellow" },
+          "우리": { text: "4.90", low: 4.90 },
+          "농협": { text: "4.21~4.33", low: 4.21, note: "3개월", pick: "green" },
+          "기업": { text: "4.55~4.72", low: 4.55, note: "3개월" }
+        }
+      },
+      "1y": {
+        label: "1년",
+        rows: {
+          "국민": { text: "4.96", low: 4.96 },
+          "신한": { text: "-", status: "na" },
+          "하나": { text: "4.801", low: 4.801 },
+          "우리": { text: "4.78", low: 4.78 },
+          "농협": { text: "-", status: "na" },
+          "기업": { text: "4.93~5.10", low: 4.93 }
+        }
+      },
+      "2y": {
+        label: "2년",
+        rows: {
+          "국민": { text: "4.76", low: 4.76 },
+          "신한": { text: "4.46", low: 4.46 },
+          "하나": { text: "-", status: "na" },
+          "우리": { text: "5.18", low: 5.18 },
+          "농협": { text: "4.45~4.57", low: 4.45 },
+          "기업": { text: "4.87~5.04", low: 4.87 }
+        }
+      }
+    }
+  },
+  SGI: {
+    name: "서울보증 (SGI)",
+    apply: "신청 시기: 45일 전 신청",
+    terms: {
+      "6m": {
+        label: "6개월",
+        rows: {
+          "국민": { text: "5.07", low: 5.07 },
+          "신한": { text: "4.76", low: 4.76 },
+          "하나": { text: "4.603", low: 4.603, pick: "yellow" },
+          "우리": { text: "4.96", low: 4.96 },
+          "농협": { text: "4.30~4.42", low: 4.30, note: "3개월", pick: "green" },
+          "기업": { text: "4.63~4.85", low: 4.63, note: "3개월" }
+        }
+      },
+      "1y": {
+        label: "1년",
+        rows: {
+          "국민": { text: "4.78", low: 4.78 },
+          "신한": { text: "-", status: "na" },
+          "하나": { text: "4.951", low: 4.951 },
+          "우리": { text: "4.84", low: 4.84 },
+          "농협": { text: "-", status: "na" },
+          "기업": { text: "5.24~5.45", low: 5.24 }
+        }
+      },
+      "2y": {
+        label: "2년",
+        rows: {
+          "국민": { text: "5.07", low: 5.07 },
+          "신한": { text: "4.47", low: 4.47 },
+          "하나": { text: "4.917", low: 4.917 },
+          "우리": { text: "5.09", low: 5.09 },
+          "농협": { text: "4.55~4.67", low: 4.55 },
+          "기업": { text: "4.95~5.17", low: 4.95 }
+        }
+      }
+    }
+  }
+};
+
+const JEONSE_REGIONAL = [
+  { bank: "부산", desc: "변동 · HF·HUG·SGI", rate: "4.70%" },
+  { bank: "수협", desc: "3개월 · HF / SGI", rate: "HF 5.60% · SGI 5.58%" },
+  { bank: "대구", desc: "1년 · HF·SGI", rate: "5.67%" },
+  { bank: "제일", desc: "1년 · SGI", rate: "5.77%" }
+];
+
+// State (device-only UI filters in sessionStorage)
+let state = {
+  tab: sessionStorage.getItem("abrb_tab") || "mortgage",
+  mProd: sessionStorage.getItem("abrb_mProd") || "aptVar",
+  mPurp: sessionStorage.getItem("abrb_mPurp") || "buy",
+  jGuar: sessionStorage.getItem("abrb_jGuar") || "HF",
+  jTerm: sessionStorage.getItem("abrb_jTerm") || "all"
+};
+function saveUI() {
+  sessionStorage.setItem("abrb_tab", state.tab);
+  sessionStorage.setItem("abrb_mProd", state.mProd);
+  sessionStorage.setItem("abrb_mPurp", state.mPurp);
+  sessionStorage.setItem("abrb_jGuar", state.jGuar);
+  sessionStorage.setItem("abrb_jTerm", state.jTerm);
+}
+
+function renderSummary() {
+  function topTwo(rowMap) {
+    return Object.entries(rowMap)
+      .map(([bank, cell]) => ({ bank, ...cell }))
+      .filter(e => typeof e.low === "number")
+      .sort((a, b) => a.low - b.low)
+      .slice(0, 2);
+  }
+  function topTwoJeonseAllTerms(guarObj) {
+    const all = [];
+    Object.entries(guarObj.terms).forEach(([, tObj]) => {
+      Object.entries(tObj.rows).forEach(([bank, cell]) => {
+        if (typeof cell.low === "number") {
+          all.push({
+            bank,
+            ...cell,
+            note: cell.note ? cell.note : tObj.label
+          });
+        }
+      });
+    });
+    all.sort((a, b) => a.low - b.low);
+    // Pick top 2 distinct banks so the user compares two lenders
+    const seen = new Set();
+    const out = [];
+    for (const item of all) {
+      if (!seen.has(item.bank)) {
+        seen.add(item.bank);
+        out.push(item);
+        if (out.length === 2) break;
+      }
+    }
+    return out;
+  }
+  function groupHTML(subLabel, rows) {
+    return `
+      <div class="summary-group">
+        <div class="summary-sub">${subLabel}</div>
+        <div class="summary-rows">
+          ${rows.map((r, i) => `
+            <div class="summary-row ${i === 1 ? "second" : ""}">
+              <div class="summary-left">
+                <span class="summary-rank">${i + 1}</span>
+                <span class="summary-bank">${r.bank}</span>
+                ${r.note ? `<span class="summary-note">${r.note}</span>` : ""}
+              </div>
+              <div class="summary-rate">${r.text}<span class="unit">%</span></div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById("summary-grid").innerHTML = `
+    <div class="summary-card">
+      <div class="summary-label">담보 최저 (구입)</div>
+      ${groupHTML("아파트 변동", topTwo(MORTGAGE_DATA.aptVar.buy))}
+      ${groupHTML("아파트 고정 5년", topTwo(MORTGAGE_DATA.aptFix.buy))}
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">전세 최저 (3개월~2년 통합)</div>
+      ${groupHTML("주택보증 (HF)", topTwoJeonseAllTerms(JEONSE_DATA.HF))}
+      ${groupHTML("도시보증 (HUG)", topTwoJeonseAllTerms(JEONSE_DATA.HUG))}
+      ${groupHTML("서울보증 (SGI)", topTwoJeonseAllTerms(JEONSE_DATA.SGI))}
+    </div>
+  `;
+}
+
+function renderRankedList(elId, banks, rowMap) {
+  const entries = banks.map(bank => {
+    const cell = rowMap[bank] || { text: "-", status: "na" };
+    return { bank, ...cell };
+  });
+  const active = entries.filter(e => typeof e.low === "number").sort((a, b) => a.low - b.low);
+  const inactive = entries.filter(e => typeof e.low !== "number");
+
+  const minVal = active.length ? active[0].low : 0;
+  const maxVal = active.length ? Math.max(...active.map(e => e.low)) : 1;
+  const span = Math.max(0.4, maxVal - minVal);
+
+  const htmlActive = active.map((e, idx) => {
+    const isLow = Math.abs(e.low - minVal) < 0.0001;
+    const isKB = e.bank === "국민";
+    const diff = e.low - minVal;
+    const pct = Math.max(18, Math.round(100 - ((e.low - minVal) / span) * 68));
+    const cls = ["rank-row", isLow ? "is-low" : "", isKB ? "is-kb" : ""].filter(Boolean).join(" ");
+    const diffTxt = isLow ? "최저" : `+${diff.toFixed(2)}%p`;
+    return `
+      <div class="${cls}">
+        <div class="rank-num">${idx + 1}</div>
+        <div class="bank-name">
+          ${e.bank}
+          ${isKB ? `<span class="bank-badge">KB</span>` : ""}
+        </div>
+        <div class="bar-col">
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="rate-note">${e.note || (isLow ? "현재 최저 금리" : "전자계약 우대 포함")}</div>
+        </div>
+        <div class="rate-col">
+          <div class="rate-val">${e.text}%</div>
+          <div class="rate-diff">${diffTxt}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const htmlInactive = inactive.map(e => {
+    const pill = e.status === "stop" ? `<span class="stopped-pill">중단</span>` : `<span class="rate-note">미취급</span>`;
+    return `
+      <div class="rank-row is-stopped">
+        <div class="rank-num">-</div>
+        <div class="bank-name">${e.bank}</div>
+        <div class="bar-col"><div class="rate-note">${e.status === "stop" ? "현재 접수 중단" : "해당 조건 없음"}</div></div>
+        <div class="rate-col">${pill}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById(elId).innerHTML = htmlActive + htmlInactive;
+}
+
+function renderMortgage() {
+  const purpWrap = document.getElementById("mortgage-purpose-chips");
+  purpWrap.style.display = state.mProd === "offVar" ? "none" : "flex";
+  if (state.mProd === "offVar") state.mPurp = "buy";
+
+  document.querySelectorAll("#mortgage-product-chips .chip").forEach(b => {
+    b.classList.toggle("active", b.dataset.prod === state.mProd);
+  });
+  document.querySelectorAll("#mortgage-purpose-chips .chip").forEach(b => {
+    b.classList.toggle("active", b.dataset.purp === state.mPurp);
+  });
+
+  const prodObj = MORTGAGE_DATA[state.mProd];
+  const purpLabel = state.mProd === "offVar" ? "일반자금" : (state.mPurp === "buy" ? "구입자금" : "생활자금");
+  document.getElementById("mortgage-sub").textContent = `${prodObj.label} · ${purpLabel}`;
+
+  const banks = state.mProd === "offVar" ? OFFICETEL_BANKS : MORTGAGE_BANKS;
+  renderRankedList("mortgage-list", banks, prodObj[state.mPurp]);
+}
+
+function renderJeonse() {
+  document.querySelectorAll("#jeonse-guar-chips .chip").forEach(b => {
+    b.classList.toggle("active", b.dataset.guar === state.jGuar);
+  });
+  document.querySelectorAll("#jeonse-term-chips .chip").forEach(b => {
+    b.classList.toggle("active", b.dataset.term === state.jTerm);
+  });
+
+  const gObj = JEONSE_DATA[state.jGuar];
+  document.getElementById("jeonse-apply-note").textContent = gObj.apply;
+
+  if (state.jTerm === "all") {
+    document.getElementById("jeonse-sub").textContent = `${gObj.name} · 전체 (3개월~2년)`;
+    const entries = [];
+    Object.entries(gObj.terms).forEach(([, tObj]) => {
+      Object.entries(tObj.rows).forEach(([bank, cell]) => {
+        if (typeof cell.low === "number") {
+          entries.push({
+            bank,
+            ...cell,
+            note: cell.note ? cell.note : tObj.label
+          });
+        }
+      });
+    });
+    entries.sort((a, b) => a.low - b.low);
+
+    const minVal = entries.length ? entries[0].low : 0;
+    const maxVal = entries.length ? Math.max(...entries.map(e => e.low)) : 1;
+    const span = Math.max(0.4, maxVal - minVal);
+
+    document.getElementById("jeonse-list").innerHTML = entries.map((e, idx) => {
+      const isLow = Math.abs(e.low - minVal) < 0.0001;
+      const isKB = e.bank === "국민";
+      const diff = e.low - minVal;
+      const pct = Math.max(18, Math.round(100 - ((e.low - minVal) / span) * 68));
+      const cls = ["rank-row", isLow ? "is-low" : "", isKB ? "is-kb" : ""].filter(Boolean).join(" ");
+      const diffTxt = isLow ? "최저" : `+${diff.toFixed(2)}%p`;
+      return `
+        <div class="${cls}">
+          <div class="rank-num">${idx + 1}</div>
+          <div class="bank-name">
+            ${e.bank}
+            ${isKB ? `<span class="bank-badge">KB</span>` : ""}
+          </div>
+          <div class="bar-col">
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="rate-note">${e.note}</div>
+          </div>
+          <div class="rate-col">
+            <div class="rate-val">${e.text}%</div>
+            <div class="rate-diff">${diffTxt}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } else {
+    const tObj = gObj.terms[state.jTerm];
+    document.getElementById("jeonse-sub").textContent = `${gObj.name} · ${tObj.label}`;
+    renderRankedList("jeonse-list", JEONSE_BANKS, tObj.rows);
+  }
+
+  document.getElementById("jeonse-regional").innerHTML = JEONSE_REGIONAL.map(r => `
+    <div class="sub-item">
+      <div>
+        <div class="sub-bank">${r.bank}</div>
+        <div class="sub-desc">${r.desc}</div>
+      </div>
+      <div class="sub-rate">${r.rate}</div>
+    </div>
+  `).join("");
+}
+
+function renderCell(cell, isKB) {
+  if (!cell || cell.status === "na") return `<td class="${isKB ? "cell-kb" : ""}">-</td>`;
+  if (cell.status === "stop") return `<td class="cell-stop ${isKB ? "cell-kb" : ""}">중단</td>`;
+  const cls = [
+    cell.pick === "green" ? "cell-low" : (cell.pick === "yellow" ? "cell-pick" : ""),
+    isKB ? "cell-kb" : ""
+  ].filter(Boolean).join(" ");
+  const sub = cell.note ? `<span class="cell-sub">${cell.note}</span>` : "";
+  return `<td class="${cls}">${cell.text}${sub}</td>`;
+}
+
+function renderFullTables() {
+  // Mortgage full table
+  const mRows = [
+    { name: "변동 · 구입", map: MORTGAGE_DATA.aptVar.buy, banks: MORTGAGE_BANKS },
+    { name: "변동 · 생활", map: MORTGAGE_DATA.aptVar.life, banks: MORTGAGE_BANKS },
+    { name: "고정5년 · 구입", map: MORTGAGE_DATA.aptFix.buy, banks: MORTGAGE_BANKS },
+    { name: "고정5년 · 생활", map: MORTGAGE_DATA.aptFix.life, banks: MORTGAGE_BANKS },
+    { name: "오피스텔 변동", map: MORTGAGE_DATA.offVar.buy, banks: MORTGAGE_BANKS }
+  ];
+  document.getElementById("full-mortgage-table").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th class="sticky-col">구분</th>
+          ${MORTGAGE_BANKS.map(b => `<th>${b}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        ${mRows.map(r => `
+          <tr>
+            <td class="sticky-col">${r.name}</td>
+            ${MORTGAGE_BANKS.map(b => renderCell(r.map[b], b === "국민")).join("")}
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+
+  // Jeonse full table
+  const jRows = [];
+  ["HF", "HUG", "SGI"].forEach(g => {
+    ["6m", "1y", "2y"].forEach(t => {
+      jRows.push({
+        name: `${g} · ${JEONSE_DATA[g].terms[t].label}`,
+        map: JEONSE_DATA[g].terms[t].rows
+      });
+    });
+  });
+  document.getElementById("full-jeonse-table").innerHTML = `
+    <table style="min-width: 560px;">
+      <thead>
+        <tr>
+          <th class="sticky-col">보증 · 주기</th>
+          ${JEONSE_BANKS.map(b => `<th>${b}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        ${jRows.map(r => `
+          <tr>
+            <td class="sticky-col">${r.name}</td>
+            ${JEONSE_BANKS.map(b => renderCell(r.map[b], b === "국민")).join("")}
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function applyTab() {
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === state.tab);
+  });
+  document.querySelectorAll(".panel").forEach(p => {
+    p.classList.toggle("active", p.id === `panel-${state.tab}`);
+  });
+}
+
+// Events
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    state.tab = b.dataset.tab;
+    saveUI();
+    applyTab();
+  });
+});
+document.querySelectorAll("#mortgage-product-chips .chip").forEach(b => {
+  b.addEventListener("click", () => {
+    state.mProd = b.dataset.prod;
+    saveUI();
+    renderMortgage();
+  });
+});
+document.querySelectorAll("#mortgage-purpose-chips .chip").forEach(b => {
+  b.addEventListener("click", () => {
+    state.mPurp = b.dataset.purp;
+    saveUI();
+    renderMortgage();
+  });
+});
+document.querySelectorAll("#jeonse-guar-chips .chip").forEach(b => {
+  b.addEventListener("click", () => {
+    state.jGuar = b.dataset.guar;
+    saveUI();
+    renderJeonse();
+  });
+});
+document.querySelectorAll("#jeonse-term-chips .chip").forEach(b => {
+  b.addEventListener("click", () => {
+    state.jTerm = b.dataset.term;
+    saveUI();
+    renderJeonse();
+  });
+});
+
+// Init
+renderSummary();
+renderMortgage();
+renderJeonse();
+renderFullTables();
+applyTab();
+</script>
+</body>
+</html>
