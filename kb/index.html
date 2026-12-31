@@ -729,7 +729,7 @@
         <h1>KB금리 한눈에 보기</h1>
         <div class="subtitle" id="modeSubtitle">KB금리표(요약본) 2027 · 전자계약시 기준</div>
       </div>
-      <div class="period-tag">12/28 ~ 1/3</div>
+      <div class="period-tag">1/4 ~ 1/10</div>
     </div>
     <div class="seg" role="group" aria-label="계약 방식 선택">
       <button type="button" id="btnElectronic" aria-pressed="true">전자계약시 (기본)</button>
@@ -742,7 +742,7 @@
   <section class="card" aria-label="기준금리">
     <div class="card-head">
       <h2>기준금리</h2>
-      <span class="hint">12/28 ~ 1/3 적용</span>
+      <span class="hint">1/4 ~ 1/10 적용</span>
     </div>
     <div class="base-grid" id="baseGrid"></div>
   </section>
@@ -777,10 +777,10 @@
 <script>
 (function () {
   var BASE_RATES = [
-    { name: "금융채 5년", val: 3.89 },
-    { name: "금융채 2년", val: 3.82 },
-    { name: "금융채 12주기", val: 3.80 },
-    { name: "금융채 6주기", val: 3.82 },
+    { name: "금융채 5년", val: 3.90 },
+    { name: "금융채 2년", val: 3.80 },
+    { name: "금융채 12주기", val: 3.76 },
+    { name: "금융채 6주기", val: 3.75 },
     { name: "COFIX 신규", val: 3.74 },
     { name: "COFIX 신잔액", val: 3.02 }
   ];
@@ -798,8 +798,8 @@
       title: "담보대출 최저",
       sub: "가장 낮은 금리 기준",
       items: [
-        { label: "주택 구입", rate: 4.96, meta: "혼합 MOR 5년물" },
-        { label: "주택 자담", rate: 5.16, meta: "혼합 MOR 5년물" },
+        { label: "주택 구입", rate: 4.97, meta: "혼합 MOR 5년물" },
+        { label: "주택 자담", rate: 5.17, meta: "혼합 MOR 5년물" },
         { label: "오피스텔·상가", rate: 5.31, meta: "자담 신잔액12" }
       ]
     },
@@ -807,9 +807,9 @@
       title: "전세대출 · 24개월 고정(든든) 최저",
       sub: "주택·오피스텔 동일 (MOR 24주기)",
       items: [
-        { label: "협약(든든)", rate: 4.70, meta: "변동보다 0.08%↓", win: true },
-        { label: "안심(든든)", rate: 4.77, meta: "주택 대비 0.24%↓", win: true },
-        { label: "플러스(든든)", rate: 5.07, meta: "변동이 0.29%↓" }
+        { label: "협약(든든)", rate: 4.68, meta: "변동보다 0.10%↓", win: true },
+        { label: "안심(든든)", rate: 4.75, meta: "주택 대비 0.26%↓", win: true },
+        { label: "플러스(든든)", rate: 5.05, meta: "변동이 0.27%↓" }
       ]
     },
     {
@@ -818,7 +818,7 @@
       items: [
         { label: "협약(2년미만)", rate: 4.78, meta: "주택·오피스텔" },
         { label: "안심(2년이상)", rate: 4.89, meta: "오피스텔 · 주택 5.01%" },
-        { label: "플러스(2년미만)", rate: 4.78, meta: "든든보다 0.29%↓", win: true }
+        { label: "플러스(2년미만)", rate: 4.78, meta: "든든보다 0.27%↓", win: true }
       ]
     }
   ];
@@ -833,16 +833,16 @@
           title: "주택 · 혼합금리 MOR (5년물)",
           sub: "아파트·다세대·연립·다가구",
           rows: [
-            { name: "구입 · Mor 60주기 및 60개월변동", sub: "주택 구입", base: 3.89, spread: 2.17, disc: 1.10, rate: 4.96, tag: "best" },
-            { name: "자담 · Mor 60주기 및 60개월변동", sub: "주택 자담", base: 3.89, spread: 2.17, disc: 0.90, rate: 5.16, tag: "best" }
+            { name: "구입 · Mor 60주기 및 60개월변동", sub: "주택 구입", base: 3.90, spread: 2.17, disc: 1.10, rate: 4.97, tag: "best" },
+            { name: "자담 · Mor 60주기 및 60개월변동", sub: "주택 자담", base: 3.90, spread: 2.17, disc: 0.90, rate: 5.17, tag: "best" }
           ]
         },
         {
           title: "주택 · 변동금리 COFIX (구입)",
           sub: "우대금리 1.10%",
           rows: [
+            { name: "MOR 12주기", sub: "금융채 12주기", base: 3.76, spread: 2.45, disc: 1.10, rate: 5.11, tag: "mor6" },
             { name: "신잔액 12개월", sub: "COFIX 신잔액", base: 3.02, spread: 3.20, disc: 1.10, rate: 5.12, tag: "best" },
-            { name: "MOR 6주기", sub: "금융채 6주기", base: 3.82, spread: 2.49, disc: 1.10, rate: 5.21, tag: "mor6" },
             { name: "신규 6개월", sub: "COFIX 신규", base: 3.74, spread: 2.62, disc: 1.10, rate: 5.26 }
           ]
         },
@@ -850,9 +850,9 @@
           title: "주택 · 변동금리 COFIX (자담)",
           sub: "우대금리 0.90%",
           rows: [
+            { name: "MOR 12주기", sub: "금융채 12주기", base: 3.76, spread: 2.45, disc: 0.90, rate: 5.31, tag: "mor6" },
             { name: "신잔액 12개월", sub: "COFIX 신잔액", base: 3.02, spread: 3.20, disc: 0.90, rate: 5.32, tag: "best" },
-            { name: "신잔액 6개월", sub: "COFIX 신잔액", base: 3.02, spread: 3.24, disc: 0.90, rate: 5.36 },
-            { name: "MOR 6주기", sub: "금융채 6주기", base: 3.82, spread: 2.49, disc: 0.90, rate: 5.41, tag: "mor6" }
+            { name: "신잔액 6개월", sub: "COFIX 신잔액", base: 3.02, spread: 3.24, disc: 0.90, rate: 5.36 }
           ]
         },
         {
@@ -876,18 +876,18 @@
           title: "주택 (아파트·다세대·연립)",
           sub: "우대금리 1.10%",
           rows: [
-            { name: "협약 (든든)", sub: "Mor 24주기", base: 3.82, spread: 1.98, disc: 1.10, rate: 4.70, tag: "best" },
-            { name: "안심 (든든)", sub: "Mor 24주기", base: 3.82, spread: 2.05, disc: 1.10, rate: 4.77, tag: "best" },
-            { name: "플러스 (든든)", sub: "Mor 24주기", base: 3.82, spread: 2.35, disc: 1.10, rate: 5.07, tag: "best" }
+            { name: "협약 (든든)", sub: "Mor 24주기", base: 3.80, spread: 1.98, disc: 1.10, rate: 4.68, tag: "best" },
+            { name: "안심 (든든)", sub: "Mor 24주기", base: 3.80, spread: 2.05, disc: 1.10, rate: 4.75, tag: "best" },
+            { name: "플러스 (든든)", sub: "Mor 24주기", base: 3.80, spread: 2.35, disc: 1.10, rate: 5.05, tag: "best" }
           ]
         },
         {
           title: "오피스텔",
           sub: "우대금리 1.10%",
           rows: [
-            { name: "협약 (든든)", sub: "Mor 24주기", base: 3.82, spread: 1.98, disc: 1.10, rate: 4.70, tag: "best" },
-            { name: "안심 (든든)", sub: "Mor 24주기", base: 3.82, spread: 2.05, disc: 1.10, rate: 4.77, tag: "best" },
-            { name: "플러스 (든든)", sub: "Mor 24주기", base: 3.82, spread: 2.35, disc: 1.10, rate: 5.07, tag: "best" }
+            { name: "협약 (든든)", sub: "Mor 24주기", base: 3.80, spread: 1.98, disc: 1.10, rate: 4.68, tag: "best" },
+            { name: "안심 (든든)", sub: "Mor 24주기", base: 3.80, spread: 2.05, disc: 1.10, rate: 4.75, tag: "best" },
+            { name: "플러스 (든든)", sub: "Mor 24주기", base: 3.80, spread: 2.35, disc: 1.10, rate: 5.05, tag: "best" }
           ]
         }
       ]
