@@ -2016,7 +2016,7 @@
   S.income = parseNum(load('income', 6000));
   S.dtiCap = n(load('dtiCap', regionOf(S.region).dti));
   S.price = parseNum(load('price', 90000));
-  S.ltv = parseNum(load('ltv', 70));
+  S.ltv = parseNum(load('ltv', regionOf(S.region).ltv));
   S.rate = parseNum(load('rate', 5.12));
   S.months = parseNum(load('months', 360));
   S.method = load('method', 'equalPI');
