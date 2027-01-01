@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>서울보증 전세대출 한도 계산기</title>
+<style>
+  :root {
+    --ground: #F5F6F8;
+    --card: #FFFFFF;
+    --fill: #F0F2F5;
+    --fill-strong: #E4E7EC;
+    --line: rgba(17, 18, 20, .08);
+    --text: #111214;
+    --quiet: #575D66;
+    --faint: #878E98;
+    --key: #1B3B73;
+    --on-key: #FFFFFF;
+    --accent: #1B4FD8;
+    --accent-soft: rgba(27, 79, 216, .10);
+    --gold: #FFD166;
+    --navy1: #142850;
+    --navy2: #1E3A6E;
+    --input-bg: #FFFDF4;
+    --input-bd: #1B3B73;
+    --input-tx: #0F2957;
+    --red: #C8283E;
+    --green: #147A4B;
+    --amber: #9A6200;
+    --radius-card: 20px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0F1013;
+      --card: #1A1C21;
+      --fill: rgba(255, 255, 255, .07);
+      --fill-strong: rgba(255, 255, 255, .13);
+      --line: rgba(255, 255, 255, .08);
+      --text: #F4F5F7;
+      --quiet: #B4B9C3;
+      --faint: #7E8591;
+      --key: #7EA6FF;
+      --on-key: #0E172A;
+      --accent: #7EA6FF;
+      --accent-soft: rgba(126, 166, 255, .18);
+      --gold: #FFD166;
+      --navy1: #162B54;
+      --navy2: #203C72;
+      --input-bg: #1B2740;
+      --input-bd: #7EA6FF;
+      --input-tx: #FFD166;
+      --red: #FF7E8E;
+      --green: #4BD092;
+      --amber: #F0B24A;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 16px calc(44px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .head { padding: 4px 2px 2px; }
+  .head h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  /* tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 5px;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .15s ease-out, color .15s ease-out, transform .12s ease-out;
+  }
+  .tab:active { transform: scale(.98); }
+  .tab[aria-selected="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* hero */
+  .hero {
+    background: linear-gradient(135deg, var(--navy1) 0%, var(--navy2) 100%);
+    border-radius: var(--radius-card);
+    padding: 18px 18px 16px;
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(20, 40, 80, .18);
+  }
+  .hero .kicker {
+    font-size: 12.5px;
+    color: rgb(255 255 255 / .82);
+    margin: 0 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero .big {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .hero .bind {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: rgb(255 255 255 / .88);
+  }
+  .hero .stats {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(255 255 255 / .22);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    font-size: 12.5px;
+    color: rgb(255 255 255 / .78);
+  }
+  .hero .stats b {
+    display: block;
+    margin-top: 2px;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .card-head .hint {
+    font-size: 12px;
+    color: var(--quiet);
+    flex: none;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    appearance: none;
+    border: 0;
+    margin: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 0 13px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .12s ease-out, background .15s ease-out;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .row { display: flex; flex-direction: column; gap: 6px; }
+  .row + .row, .row + .grid2, .grid2 + .row, .grid2 + .grid2, .toggle-row + .row, .row + .toggle-row, .grid2 + .toggle-row, .chips + .row {
+    margin-top: 12px;
+  }
+  .label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .label .sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--faint);
+    text-align: right;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--input-bg);
+    border: 2px solid var(--input-bd);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    min-height: 48px;
+  }
+  .field:has(input[readonly]) {
+    background: var(--fill);
+    border: 1px dashed var(--faint);
+  }
+  .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field input {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--input-tx);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    width: 100%;
+    padding: 11px 0;
+    min-height: 44px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: none; }
+  .field input[readonly] { color: var(--quiet); }
+  .field input::placeholder { color: var(--faint); font-weight: 500; }
+  .field .unit {
+    font-size: 13px;
+    color: var(--quiet);
+    flex: none;
+    font-weight: 500;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 380px) { .grid2 { grid-template-columns: 1fr; } }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 48px;
+    border: 2px solid var(--input-bd);
+    background-color: var(--input-bg);
+    color: var(--input-tx);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 12px 34px 12px 12px;
+    border-radius: var(--radius-sm);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 22px, calc(100% - 13px) 22px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  /* toggle row */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 8px 12px;
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-row + .toggle-row { margin-top: 10px; }
+  .toggle-row .t-txt { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .toggle-row .t-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+  .sw {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    flex: none;
+    transition: background .18s ease-out;
+  }
+  .sw::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform .18s ease-out;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+  }
+  .toggle-row[aria-checked="true"] .sw { background: var(--key); }
+  .toggle-row[aria-checked="true"] .sw::after { transform: translateX(18px); }
+  @media (prefers-color-scheme: dark) {
+    .toggle-row[aria-checked="true"] .sw::after { background: #111214; }
+  }
+
+  /* limits */
+  .lims { display: flex; flex-direction: column; }
+  .lim {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    padding: 5px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lim:last-child { border-bottom: 0; }
+  .lim .n { color: var(--quiet); font-size: 13.5px; }
+  .lim .n small { display: block; font-size: 11.5px; color: var(--faint); font-weight: 500; margin-top: 1px; }
+  .lim .v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lim:not(.bind) .v { color: var(--faint); font-weight: 600; }
+  .lim.bind .n { color: var(--text); font-weight: 700; }
+  .tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* verdict bars */
+  .verdict { display: flex; flex-direction: column; gap: 12px; }
+  .vrow { display: flex; align-items: center; gap: 10px; }
+  .vrow .nm { font-size: 13px; color: var(--quiet); width: 72px; flex: none; font-weight: 600; white-space: nowrap; }
+  .bar {
+    position: relative;
+    flex: 1;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    overflow: hidden;
+  }
+  .bar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--green);
+    transition: width .2s ease-out;
+  }
+  .bar.over i { background: var(--red); }
+  .vrow .pc {
+    font-size: 14px;
+    font-weight: 700;
+    width: 58px;
+    text-align: right;
+    flex: none;
+  }
+  .vrow .pc.over { color: var(--red); }
+  .cap { margin: 0; font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+  .cap b { color: var(--text); font-weight: 600; }
+
+  button.act {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--key);
+    color: var(--on-key);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease-out;
+  }
+  button.act:active { transform: scale(.98); }
+
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13.5px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--quiet); }
+  .kv .v { font-weight: 700; text-align: right; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; min-width: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 300px;
+  }
+  th, td {
+    padding: 9px 6px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--quiet); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td b { font-weight: 700; }
+
+  .note { font-size: 12.5px; color: var(--quiet); line-height: 1.6; }
+  .note b { color: var(--text); font-weight: 600; }
+  .note ul { margin: 6px 0 0; padding-left: 16px; }
+  .note li + li { margin-top: 6px; }
+  .note p { margin: 0 0 8px; }
+  .note p:last-child { margin-bottom: 0; }
+  .warn { color: var(--text); }
+  .warn li::marker { color: var(--red); }
+  .formula {
+    display: block;
+    margin: 8px 0;
+    padding: 10px 12px;
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .src { font-size: 12px; color: var(--quiet); line-height: 1.55; }
+  .src li + li { margin-top: 6px; }
+  .src a { color: var(--accent); text-decoration: none; word-break: break-all; }
+
+  /* existing loans list */
+  .debt-item {
+    background: var(--fill);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color .15s, background .15s;
+  }
+  .debt-item.active {
+    border-color: var(--accent);
+    background: var(--card);
+  }
+  .debt-item + .debt-item { margin-top: 8px; }
+  .debt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .debt-top .d-title { font-size: 13.5px; font-weight: 800; }
+  .debt-top .d-res { font-size: 11.5px; font-weight: 700; color: var(--accent); text-align: right; }
+  .debt-top .d-res.empty { font-size: 11px; font-weight: 500; color: var(--quiet); }
+  .debt-row-inputs { display: grid; grid-template-columns: 1.35fr .8fr .75fr; gap: 6px; }
+  .debt-row-inputs .field { padding: 0 8px; min-height: 44px; }
+  .debt-row-inputs .field.sub-field {
+    background: var(--fill);
+    border: 1px solid var(--faint);
+  }
+  .debt-row-inputs .field.sub-field input { font-weight: 600; color: var(--quiet); }
+  .debt-row-inputs .field input { font-size: 14.5px; padding: 9px 0; min-height: 40px; }
+  .debt-row-inputs .field .unit { font-size: 11px; }
+  .debt-sum {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--input-tx);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  details.manual-override {
+    margin-top: 10px;
+    background: var(--fill);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  details.manual-override summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    list-style: none;
+  }
+  details.manual-override summary::-webkit-details-marker { display: none; }
+  details.manual-override[open] summary { margin-bottom: 10px; color: var(--text); }
+
+  .fallback {
+    display: none;
+    margin: 10px 0 0;
+    padding: 13px 14px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--input-bd);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .fallback .fb-max {
+    display: inline-block;
+    margin: 3px 0 2px;
+    font-size: 16.5px;
+    font-weight: 900;
+    color: var(--input-tx);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease-out, transform .18s ease-out;
+    z-index: 30;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+  .pane { display: flex; flex-direction: column; gap: 12px; }
+</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="전세계산기">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="./favicon.png?v=1">
+</head>
+<body>
+<!-- PIN_LOCK_START -->
+<style id="pin-lock-style">
+  html.pin-locked, html.pin-locked body { overflow: hidden !important; }
+  #pin-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #F4F6F9;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    #pin-lock-overlay { background: #10141B; }
+    #pin-lock-card { background: #1A212C !important; border-color: #2B3442 !important; color: #F2F5F9 !important; }
+    #pin-lock-sub { color: #9AA6B8 !important; }
+    #pin-lock-input { background: #11161E !important; border-color: #344052 !important; color: #FFFFFF !important; }
+  }
+  #pin-lock-card {
+    width: 100%;
+    max-width: 340px;
+    background: #FFFFFF;
+    border: 1px solid #E4E9F0;
+    border-radius: 22px;
+    padding: 28px 24px 26px;
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(15, 30, 55, 0.12);
+    color: #161C24;
+  }
+  #pin-lock-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    margin: 0 auto 14px;
+    display: block;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+  #pin-lock-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  #pin-lock-sub {
+    font-size: 13.5px;
+    color: #6B7685;
+    margin: 0 0 18px;
+  }
+  #pin-lock-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    text-align: center;
+    border-radius: 13px;
+    border: 1.5px solid #D2DAE6;
+    background: #F8FAFC;
+    color: #161C24;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  #pin-lock-input:focus {
+    border-color: #FFBC00;
+    box-shadow: 0 0 0 3px #FFBC0026;
+  }
+  #pin-lock-err {
+    min-height: 18px;
+    margin: 8px 0 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #DC2626;
+  }
+  #pin-lock-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 13px;
+    background: #FFBC00;
+    color: #2A2100;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #pin-lock-btn:active { opacity: 0.88; }
+</style>
+<div id="pin-lock-overlay" role="dialog" aria-modal="true" aria-label="비밀번호 입력">
+  <form id="pin-lock-card" autocomplete="off">
+    <img id="pin-lock-icon" src="apple-touch-icon.png?v=1" alt="">
+    <h2 id="pin-lock-title">서울보증 전세대출 한도 계산기</h2>
+    <p id="pin-lock-sub">비밀번호 4자리를 입력해 주세요</p>
+    <input id="pin-lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="비밀번호 4자리" autofocus>
+    <div id="pin-lock-err" aria-live="polite"></div>
+    <button id="pin-lock-btn" type="submit">확인</button>
+  </form>
+</div>
+<script id="pin-lock-script">
+(function() {
+  var TARGET = "9514bda5f1da3a11c1ec2b4d40252bcc327a89cc4cc0f01f673048a551333d08";
+  var OWNER_HASH = "24fbeb01344c4081b01223cc0a0e0a649d725180bfce5de3040398bd23c774ea";
+  var overlay = document.getElementById("pin-lock-overlay");
+  var root = document.documentElement;
+  root.classList.add("pin-locked");
+
+  function unlock() {
+    root.classList.remove("pin-locked");
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+  }
+
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      var buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(function(b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    }
+    return "";
+  }
+
+  // Clean up any old saved bypass key from previous version
+  try { localStorage.removeItem("skipkr_rates_pin_v1"); } catch (e) {}
+
+  // Owner-only direct link bypass via URL hash (e.g. #k=...)
+  (async function checkOwnerHash() {
+    var m = (location.hash || "").match(/[#&]k=([^&]+)/);
+    if (m && m[1]) {
+      var h = await sha256Hex(decodeURIComponent(m[1]));
+      if (h === OWNER_HASH) {
+        unlock();
+        return;
+      }
+    }
+  })();
+
+  var form = document.getElementById("pin-lock-card");
+  var input = document.getElementById("pin-lock-input");
+  var err = document.getElementById("pin-lock-err");
+
+  form.addEventListener("submit", async function(ev) {
+    ev.preventDefault();
+    var val = (input.value || "").trim();
+    var h = await sha256Hex(val);
+    if (h === TARGET) {
+      unlock();
+    } else {
+      err.textContent = "비밀번호가 맞지 않습니다.";
+      input.value = "";
+      input.focus();
+    }
+  });
+})();
+</script>
+<!-- PIN_LOCK_END -->
+<div class="wrap">
+
+  <header class="head">
+    <h1>서울보증 전세대출 한도 계산기</h1>
+    <p>2027.1.1 기준 · SGI 금융비용부담률 40% · KB스타 전세자금대출(SGI) 공시 반영</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 메뉴">
+    <button type="button" class="tab" role="tab" id="tabCalc" aria-selected="true">한도 계산</button>
+    <button type="button" class="tab" role="tab" id="tabWhy" aria-selected="false">계산 근거·산식</button>
+    <button type="button" class="tab" role="tab" id="tabRef" aria-selected="false">2027 기준표·출처</button>
+  </nav>
+
+  <!-- ===== TAB 1: 한도 계산 ===== -->
+  <div id="paneCalc" class="pane">
+
+    <section class="hero" aria-live="polite">
+      <div class="kicker">
+        <span>최종 한도</span>
+        <span id="heroBadge">금융비용부담률 40%</span>
+      </div>
+      <p class="big" id="maxLoan">0원</p>
+      <p class="bind" id="bindText">-</p>
+      <div class="stats">
+        <div>월 이자 (약정금리)<b id="heroMonthly">-</b></div>
+        <div>필요 자기자금<b id="heroSelf">-</b></div>
+        <div>연 이자<b id="heroAnnual">-</b></div>
+        <div>적용 보증비율<b id="heroGuar">-</b></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="warnCard">
+      <div class="card-head">
+        <h2>취급 제한 · 확인 필요</h2>
+        <span class="hint" id="warnHint"></span>
+      </div>
+      <div class="note warn"><ul id="warnList"></ul></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>한도별 내역</h2>
+        <span class="hint">가장 작은 금액이 최종 한도</span>
+      </div>
+      <div class="lims" id="limits"></div>
+      <p class="cap" id="limitCap" style="margin-top:8px"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>계산 조건</h2>
+        <span class="hint">만원 단위 · 2027.1.1 기준</span>
+      </div>
+
+      <div class="row">
+        <div class="label">임차 주택 지역 <span class="sub" id="regionGuarHint">보증비율 80% · 정부 DSR 미적용</span></div>
+        <div class="chips" id="regionChips"></div>
+      </div>
+
+      <div class="row">
+        <div class="label">주택 보유 <span class="sub">부부 합산 · 2주택 이상은 보증 불가</span></div>
+        <div class="chips" id="houseChips"></div>
+      </div>
+
+      <div class="row">
+        <div class="label">주택 유형 <span class="sub">단독·다가구는 SGI 취급 불가</span></div>
+        <div class="chips" id="typeChips"></div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="row">
+          <div class="label">본인 연소득 <span class="sub">배우자 합산 불가</span></div>
+          <div class="field">
+            <input type="text" inputmode="numeric" id="income" placeholder="6,000">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">전세보증금 <span class="sub" id="depHint">80% = 2억 4,000만</span></div>
+          <div class="field">
+            <input type="text" inputmode="numeric" id="deposit" placeholder="30,000">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="row">
+          <div class="label">가정 금리 <span class="sub">약정금리</span></div>
+          <div class="field">
+            <input type="text" inputmode="decimal" id="rate" placeholder="5.21">
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">신용평점 구간 한도</div>
+          <select id="credit"></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="label">KB 플러스 전세 금리 (1/4~1/10) <span class="sub">전자계약 · 일반계약 +0.20%p</span></div>
+        <div class="chips" id="quickRateChips"></div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="row">
+          <div class="label">시세 <span class="sub">선택 · 선순위 한도 계산</span></div>
+          <div class="field">
+            <input type="text" inputmode="numeric" id="price" placeholder="35,000">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">선순위 설정최고액 <span class="sub">없으면 0</span></div>
+          <div class="field">
+            <input type="text" inputmode="numeric" id="senior" placeholder="0">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="oneHouseWrap" class="hidden" style="margin-top:12px">
+        <div class="toggle-row" id="nonResToggle" role="switch" aria-checked="false" tabindex="0">
+          <div>
+            <span class="t-txt">비거주 1주택자</span>
+            <span class="t-sub">수도권·규제지역 아파트 보유 + 임대 중 + 부부 모두 실거주 이력 없음</span>
+          </div>
+          <span class="sw" aria-hidden="true"></span>
+        </div>
+        <div class="toggle-row" id="regAptToggle" role="switch" aria-checked="false" tabindex="0">
+          <div>
+            <span class="t-txt">2020.7.10 이후 투기지역·투기과열지구 3억 초과 아파트 취득</span>
+            <span class="t-sub">취득 당시 주택가액 3억 원 초과 · 실수요 예외 없음</span>
+          </div>
+          <span class="sw" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>기존 대출 · 기타 부채</h2>
+        <span class="hint">금액(만원)만 넣으면 자동 계산</span>
+      </div>
+      <div id="debtList"></div>
+      <div class="debt-sum" id="debtSumBox">
+        <span>반영 합계</span>
+        <span id="debtSumText">연 이자 0원 · 연 원리금 0원</span>
+      </div>
+      <details class="manual-override" id="manualDebtDetails">
+        <summary>▸ 연 이자 · 연 원리금 직접 입력 (선택 · 입력 시 위 목록 대신 반영)</summary>
+        <div class="grid2">
+          <div class="row">
+            <div class="label">기존 대출 연간 이자 <span class="sub">금융비용부담률</span></div>
+            <div class="field">
+              <input type="text" inputmode="numeric" id="exInt" placeholder="0">
+              <span class="unit">만원</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">기존 대출 연간 원리금 <span class="sub">DSR·총부채</span></div>
+            <div class="field">
+              <input type="text" inputmode="numeric" id="exPi" placeholder="0">
+              <span class="unit">만원</span>
+            </div>
+          </div>
+        </div>
+        <p class="cap" style="margin-top:8px">
+          직접 입력한 값이 있으면 위 항목별 목록 대신 이 값을 씁니다. 원리금을 이자보다 작게 넣어도 이자 금액을 최소로 봅니다.
+        </p>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>예상 조건</h2>
+        <span class="hint" id="condHint">-</span>
+      </div>
+      <div id="condRows"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>희망 금액 검산</h2>
+        <span class="hint">40% 기준 충족 여부</span>
+      </div>
+      <div class="row">
+        <div class="field">
+          <input type="text" inputmode="numeric" id="checkAmt" placeholder="24,000">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+      <div class="verdict" style="margin-top:14px">
+        <div class="vrow">
+          <span class="nm" id="sgiNm">이자 40%</span>
+          <span class="bar" id="sgiBar"><i></i></span>
+          <span class="pc" id="sgiPc">-</span>
+        </div>
+        <div class="vrow hidden" id="dsrRow">
+          <span class="nm">DSR 40%</span>
+          <span class="bar" id="dsrBar"><i></i></span>
+          <span class="pc" id="dsrPc">-</span>
+        </div>
+        <p class="cap" id="verdictCap"></p>
+      </div>
+      <div style="margin-top:14px">
+        <button type="button" class="act" id="copyBtn">상담 결과 요약 띄우기</button>
+        <p class="fallback" id="fallback"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== TAB 2: 계산 근거·산식 ===== -->
+  <div id="paneWhy" class="pane hidden">
+
+    <section class="card">
+      <div class="card-head">
+        <h2>“금융비용부담률 40%”란</h2>
+        <span class="hint">SGI 보증 심사 기준</span>
+      </div>
+      <div class="note">
+        <p>
+          SGI 서울보증이 전세대출 보증(개인금융신용보험)을 내줄 때 <b>차주 본인의 상환능력</b>을 보는 자체 심사 기준입니다. KB스타 전세자금대출(SGI) 상품 공시의 “<b>소득증빙이 가능하여 소득대비 금융비용부담율(본건포함)이 40% 이내인 고객</b>”이 이 기준입니다.
+        </p>
+        <span class="formula">
+          금융비용부담률 = (연간 금융비용 ÷ 연간 소득) × 100 ≤ 40%<br>
+          금융비용 = 연간 대출 이자비용 (본건 포함 → 기존 대출 이자까지 합산)<br>
+          <b>한도 = (연소득 × 40% − 기존 대출 연간 이자) ÷ 대출금리</b>
+        </span>
+        <p>
+          여기서 소득은 <b>본인 소득만</b> 봅니다(공시: 배우자 소득합산 불가). 금리는 실제 약정금리(가정 금리) 기준이며, 스트레스 금리는 붙지 않습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>1주택자 예외 — 대출비율 60% 초과</h2>
+        <span class="hint">2025.6.11 시행</span>
+      </div>
+      <div class="note">
+        <p>
+          SGI는 2025년 6월 11일부터 <b>유주택자</b>이면서 <b>대출비율(대출금 ÷ 전세보증금)이 60%를 초과</b>하는 차주에게는 금융비용을 <b>총부채원리금 상환액</b>으로 봅니다(연소득 대비 원리금 40% 이내). 그 밖의 차주(무주택자, 1주택이라도 대출비율 60% 이하)는 종전처럼 <b>이자비용 40% 이내</b>입니다.
+        </p>
+        <span class="formula">
+          총부채원리금 40% 한도 = (연소득 × 40% − 기존 대출 연간 원리금) ÷ (1/4 + 대출금리)<br>
+          <small>전세대출 원금을 4년으로 나눈 연간 원금(대출금 ÷ 4) + 연간 이자를 함께 반영</small>
+        </span>
+        <p>
+          대출비율이 60%를 넘는 구간에서는 위 원리금 기준으로, 60% 이하 구간에서는 이자 기준으로 통과하는 <b>가장 큰 대출금</b>이 SGI 한도가 됩니다. 그래서 계산기는 두 기준을 다 계산해 대출비율 60% 경계에서 갈라 적용합니다.
+        </p>
+        <p>
+          ⚠ 원금 4년 분할은 SGI 시행 보도자료·은행 안내의 계산 예시(3억 대출·4% → 연 원금 7,500만 + 이자 1,200만)를 근거로 한 것입니다. SGI 내규 원문은 공개되지 않아 세부 산식은 은행·SGI 확인이 필요합니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>금융비용부담률 40% vs 차주단위 DSR 40%</h2>
+        <span class="hint">계산 범위가 다릅니다</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>구분</th><th>금융비용부담률 40% (SGI)</th><th>차주단위 DSR 40% (정부)</th></tr></thead>
+          <tbody>
+            <tr><td>성격</td><td>보증기관 자체 상환능력 심사</td><td>금융당국 규제(은행권 40%)</td></tr>
+            <tr><td>대상</td><td>전세대출 보증 신청 고객 전체</td><td>1주택자가 수도권·규제지역에서 받는 신규 전세대출 (2025.10.29~)</td></tr>
+            <tr><td>분자</td><td>연간 이자 (1주택 · 대출비율 60% 초과 시 원리금)</td><td>전세대출 <b>이자만</b> (원금 제외) + 기존 대출 원리금</td></tr>
+            <tr><td>금리</td><td>실제 약정금리</td><td>약정금리 + 스트레스 <b>1.5%p</b> (기타대출)</td></tr>
+            <tr><td>무주택자</td><td>적용</td><td>미적용</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap" style="margin-top:8px">
+        둘은 대체 관계가 아니라 <b>각각 적용</b>됩니다. 1주택자가 수도권·규제지역에서 받으면 두 기준을 모두 통과해야 하므로 계산기는 둘 다 계산해 더 작은 금액을 최종 한도로 잡습니다.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>최종 한도 = 가장 작은 값</h2>
+        <span class="hint">KB 상품 공시 기준</span>
+      </div>
+      <div class="note">
+        <ul>
+          <li><b>SGI 금융비용부담률 40% 한도</b> — (연소득 × 40% − 기존 대출 연간 이자) ÷ 금리. 1주택 대출비율 60% 초과 시 원리금 기준.</li>
+          <li><b>보증금의 80%</b> — KB스타 전세자금대출(SGI) 공시. HUG·HF처럼 보증금 상한(수도권 7억 등)은 SGI 대출보증에 없습니다.</li>
+          <li><b>신용평점 구간 한도</b> — KCB·NICE 점수 구간별 상한(최고 5억 원, 최소 500만 원).</li>
+          <li><b>1주택 한도</b> — 부부합산 1주택 최대 3억 원, 2025.9.8 이후 계약으로 수도권·규제지역이면 최대 2억 원.</li>
+          <li><b>선순위 + 대출 ≤ 시세 80%</b> — 시세를 넣으면 함께 계산합니다(시세 × 80% − 선순위 설정최고액).</li>
+          <li><b>정부 DSR 40%</b> — 1주택자가 수도권·규제지역에서 받을 때. (연소득 × 40% − 기존 원리금) ÷ (금리 + 1.5%p).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>계산 예시</h2>
+        <span class="hint">프리필 값 그대로</span>
+      </div>
+      <div class="note">
+        <p>
+          <b>무주택 · 수도권·규제지역 · 연소득 6,000만 원 · 전세보증금 3억 원 · 금리 5.21%(KB 금융채24개월) · 기존 대출 없음</b>
+        </p>
+        <ul>
+          <li>SGI 금융비용부담률 40%: 6,000 × 40% = 2,400만 원 → 2,400 ÷ 5.21% = <b>4억 6,065만 원</b></li>
+          <li>보증금의 80%: 3억 × 80% = <b>2억 4,000만 원</b> ← 여기서 결정</li>
+          <li>신용평점 최고 구간: 5억 원</li>
+          <li>최종 한도 <b>2억 4,000만 원</b> · 월 이자 약 <b>104.2만 원</b> · 필요 자기자금 <b>6,000만 원</b></li>
+        </ul>
+        <p style="margin-top:8px">
+          1주택(수도권·규제지역)이라면 여기에 2억 원 한도와 총부채원리금 40%, 정부 DSR 40%가 더해져 더 작은 쪽이 최종 한도가 됩니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>은행마다 같은 것 · 다른 것</h2>
+        <span class="hint">“모든 은행이 똑같다”에 대한 확인</span>
+      </div>
+      <div class="note">
+        <p><b>같은 것 (전 은행 공통)</b> — SGI 보증 심사 기준(금융비용부담률 40%, 1주택 대출비율 60% 초과 시 총부채원리금 40%, 신용평점 구간별 상한), 임차보증금의 80%, 1주택자 2억 원(수도권·규제지역)·3억 원, 2027년 1주택자 보증비율 70/80%, 비거주 1주택자 제한, 전세대출 DSR 규제.</p>
+        <p><b>다른 것 (은행별)</b> — 대출금리(기준금리·가산금리·우대금리), 은행 자체 신용등급 심사와 거래 조건, 중도상환수수료, 대출기간·신청 시기·채널, 연립·다세대 취급 기준(시세 대비 90% 이내 등), 상품별 자격 조건(예: KB스타는 본건 외 진행 중인 다른 대출이 있으면 제외).</p>
+        <p>예를 들어 2027.1.1 기준 KB스타(SGI)는 금융채24개월 5.21%·신잔액COFIX 5.29%(신용등급 3등급·2년·보증비율 80%)이고, IBK전세대출(SGI)은 고정 5.403~5.903%·변동 5.751~6.051%(CB 무점수·우대 별도)입니다.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>이 계산기가 가정한 것</h2>
+        <span class="hint">미확인 항목</span>
+      </div>
+      <div class="note">
+        <ul>
+          <li><b>1주택 대출비율 60% 초과 시 원금 4년 분할</b> — 2025.6.11 시행 보도자료와 은행 안내 예시 기준. SGI 내규 원문은 비공개이며, 2025.10.29 정부 전세대출 DSR(이자만 반영)과의 관계는 은행·SGI 확인이 필요합니다.</li>
+          <li><b>신용평점 구간별 한도표</b> — 우리은행 공시(서울보증)와 SGI 기준 정리 자료의 표(5억/4억/3억/2억/1.5억)를 사용했습니다. KB 공시에는 “KCB, NICE 신용평점별 최고 한도 차등”만 있고 세부 표는 없습니다.</li>
+          <li><b>1주택자 보증비율 70/80%(2027.1.1)</b> — 은행 대출금 중 SGI가 책임지는 몫입니다. KB 2027.1.1 공시의 대출금액 산식은 ‘임차보증금의 80%’ 그대로여서, 이 계산기에서는 보증비율을 참고값으로만 보여 줍니다.</li>
+          <li><b>DSR 소득 산정 합리화(2027.1.25 예정)</b> — 성과급 등으로 소득이 20% 초과 상승 시 2년 평균, 30% 초과 시 2·3년 평균 중 작은 값. 계산기에는 반영하지 않고 입력한 연소득을 그대로 씁니다.</li>
+          <li><b>정부 DSR 적용 여부</b> — 차주단위 DSR은 통상 총대출(신청분 포함) 1억 원 초과 차주에 적용됩니다. 1억 이하라면 은행 자체 심사에서 DSR을 봅니다.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== TAB 3: 2027 기준표·출처 ===== -->
+  <div id="paneRef" class="pane hidden">
+
+    <section class="card">
+      <div class="card-head">
+        <h2>전세대출 보증비율</h2>
+        <span class="hint">2027.1.1 시행</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>대상 · 지역</th><th>~2026.12.31</th><th>2027.1.1~</th></tr></thead>
+          <tbody>
+            <tr><td>무주택 · 수도권·규제지역</td><td>80%</td><td><b>80%</b> (유지)</td></tr>
+            <tr><td>무주택 · 그 외 지역</td><td>90%</td><td><b>90%</b> (유지)</td></tr>
+            <tr><td>1주택 · 수도권·규제지역</td><td>80%</td><td><b>70%</b></td></tr>
+            <tr><td>1주택 · 그 외 지역</td><td>90%</td><td><b>80%</b></td></tr>
+            <tr><td>다주택자</td><td colspan="2">보증 제한</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap" style="margin-top:8px">
+        금융위원회 2026.8.13 「부동산 시장 안정을 위한 금융 종합대책」. 보증비율은 <b>은행이 내준 대출금 중 보증기관이 책임지는 몫</b>이며, 대출 한도(보증금의 80%)와는 별개입니다.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>KB스타 전세자금대출(SGI) 한도 기준</h2>
+        <span class="hint">2027.1.1~12.31 공시</span>
+      </div>
+      <div class="note">
+        <ul>
+          <li><b>최소 500만 원 ~ 최대 5억 원</b> (아래 중 가장 적은 금액)</li>
+          <li>(1) KCB·NICE 신용평점별 최고 한도 차등</li>
+          <li>(2) 임차보증금액의 <b>80%</b></li>
+          <li>(3) 선순위 설정최고액 + 전세대출금 합계가 <b>시세의 80% 이내</b></li>
+          <li>(4) 부부합산 1주택이면 <b>최대 3억 원</b> · 2025.9.8 이후 임대차계약으로 수도권·규제지역이면 <b>최대 2억 원</b></li>
+          <li><b>대상 주택</b> — 아파트(주상복합 포함), 연립, 다세대, 주거용 오피스텔. 연립·다세대는 [선순위 + 보증금] 합계가 시세 90% 이내일 때만 취급. 단독·다가구는 취급 불가.</li>
+          <li><b>대출기간·상환</b> — 3개월 이상 3년 이내(임대차계약 만기), 만기일시상환, 최장 10년까지 연장.</li>
+          <li><b>대상 자격</b> — 본인 소득만으로 한도 산정(배우자 합산 불가), 소득증빙 가능한 근로소득자·개인사업자, 임대인의 질권설정 통지 동의.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>2027.1.1 KB 금리</h2>
+        <span class="hint">신용등급 3등급 · 2년 · 일시상환</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>기준금리</th><th>기준</th><th>가산</th><th>최종</th></tr></thead>
+          <tbody>
+            <tr><td>금융채 24개월</td><td>3.82%</td><td>1.39%</td><td><b>5.21%</b></td></tr>
+            <tr><td>신잔액 COFIX 6개월</td><td>3.02%</td><td>2.27%</td><td><b>5.29%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap" style="margin-top:8px">
+        우대금리 별도(부동산 전자계약 0.2%p, 취약차주 0.3%p). 기준일 2027.1.1. 참고로 IBK전세대출(SGI) 2027.1.1은 고정 5.403~5.903%, 변동 5.751~6.051%(CB 무점수·우대 별도)입니다.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>신용평점 구간별 보증한도</h2>
+        <span class="hint">은행 공시 · SGI 기준</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>조건</th><th>한도</th></tr></thead>
+          <tbody>
+            <tr><td>KCB 805 · NICE 820 동시 충족</td><td><b>5억</b></td></tr>
+            <tr><td>KCB 710 · NICE 775 동시 충족</td><td><b>4억</b></td></tr>
+            <tr><td>KCB 805 또는 NICE 820</td><td><b>3억</b></td></tr>
+            <tr><td>KCB 655 또는 NICE 740</td><td><b>2억</b></td></tr>
+            <tr><td>KCB 550 또는 NICE 545</td><td><b>1.5억</b> (공공임대 등)</td></tr>
+            <tr><td>미달</td><td>취급 불가</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap" style="margin-top:8px">우리은행 공시(서울보증) 기준. KB 공시에는 “KCB, NICE 신용평점별 최고 한도 차등 적용”만 명시되어 있습니다.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>비거주 1주택자 전세대출보증 제한</h2>
+        <span class="hint">2027.1.1 시행</span>
+      </div>
+      <div class="note">
+        <p>아래 <b>세 요건을 모두</b> 충족하면 투기적 목적의 비거주 1주택자로 보고, <b>신규 취급·만기 연장이 원칙적으로 제한</b>됩니다. (KB 공시에도 2027.1.1 대출신청자격 변경으로 반영)</p>
+        <ul>
+          <li>① 수도권·규제지역 <b>아파트</b>를 보유한 1주택자(부부 합산)</li>
+          <li>② 그 주택을 <b>임대차 중</b> (본인·배우자의 직계존비속에게 임대한 경우는 제외)</li>
+          <li>③ 본인과 배우자 <b>모두</b> 그 주택에 실거주한 적이 없을 것</li>
+        </ul>
+        <p style="margin-top:8px">예외 — 법적 의무에 따른 실거주 예정, 임대차계약 승계 조건부 취득, 임대인의 보증금 미반환, 퇴거 예정에 따른 단기 연장, 금융회사 여신심사위원회 인정 등.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>전세대출 DSR · 스트레스 금리</h2>
+        <span class="hint">2027 상반기</span>
+      </div>
+      <div class="note">
+        <ul>
+          <li><b>적용 대상</b> — 1주택자(보유 주택 소재지 무관)가 수도권·규제지역에서 받는 신규 전세자금대출(2025.10.29 시행). 버팀목·지자체 협약 등 정책 전세대출은 제외.</li>
+          <li><b>반영 방식</b> — 전세대출 <b>원금 제외, 이자상환분만</b> 반영. 차주단위 DSR은 은행권 40%.</li>
+          <li><b>스트레스 금리</b> — 전세대출은 ‘기타대출’로 <b>+1.5%p</b>(3단계 100%). 은행연합회 2026.12.31 공시, 2027.1.1~6.30 적용.</li>
+          <li><b>무주택·그 외 지역</b> — 신규 전세대출에는 DSR 미적용(단, 나중에 다른 대출을 받을 때 기존 전세대출 이자는 부채로 합산).</li>
+          <li><b>2027.1.25 예정</b> — DSR 소득 산정 합리화(소득 20% 초과 상승 시 2년 평균, 30% 초과 시 2·3년 평균 중 작은 값).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>고객 부담 비용</h2>
+        <span class="hint">KB스타 전세자금대출(SGI)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>부담</th></tr></thead>
+          <tbody>
+            <tr><td>보증료(서울보증보험 개인금융신용보험)</td><td><b>은행 부담 · 고객 0원</b></td></tr>
+            <tr><td>KB손해보험 권리보험료</td><td>은행 부담</td></tr>
+            <tr><td>질권설정(채권양도) 통지비용</td><td>고객 3만 원</td></tr>
+            <tr><td>인지세 (고객 50%)</td><td>5천만 이하 비과세 · ~1억 3.5만 · ~10억 7.5만 · 10억 초과 17.5만</td></tr>
+            <tr><td>중도상환수수료</td><td>원금 × 0.50% × 잔존일수 ÷ 대출기간 (최장 3년)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>출처</h2>
+        <span class="hint">2027.1.1 01시 확인</span>
+      </div>
+      <ul class="src">
+        <li><b>KB국민은행</b> 「KB스타 전세자금대출(SGI_서울보증보험)」 상품안내 (유효기간 2027.1.1~12.31, 준법감시인 심의필 제2026-6222-3호, 2026.12.30) — <a href="https://obank.kbstar.com/quics?QSL=F&amp;cc=b104363%3Ab104516&amp;isNew=Y&amp;page=C103507&amp;prcode=LN20001363">obank.kbstar.com</a></li>
+        <li><b>IBK기업은행</b> 「IBK전세대출(SGI)」 상품안내 (2027.1.1 기준) — <a href="https://mybank.ibk.co.kr/uib/jsp/guest/ntr/ntr70/ntr7015/PNTR701500_i2.jsp?grcd=21&amp;lncd=02&amp;pdcd=0111&amp;tmcd=202">mybank.ibk.co.kr</a></li>
+        <li><b>금융위원회</b> 「주택담보대출에 대한 리스크 관리 기준」 행정지도 (2026.8.28 게시) — 비거주 1주택자 전세대출보증 제한, 1주택자 전세대출 DSR 적용(2025.10.29), 유주택자 전세자금대출 2억 한도 — <a href="https://better.fsc.go.kr/fsc_new/file/displayFile.do?filePath=%2F2026%2F08%2F28&amp;orgFileName=260813_%EC%A3%BC%ED%83%9D%EB%8B%B4%EB%B3%B4%EB%8C%80%EC%B6%9C%EC%97%90+%EB%8C%80%ED%95%9C+%EB%A6%AC%EC%8A%A4%ED%81%AC+%EA%B4%80%EB%A6%AC+%EA%B8%B0%EC%A4%80+%ED%96%89%EC%A0%95%EC%A7%80%EB%8F%84.pdf&amp;sysFileName=9150b4d6f5564462ab5cf218254697e9.pdf">better.fsc.go.kr</a></li>
+        <li><b>금융위원회</b> 2026.8.13 「부동산 시장 안정을 위한 금융 종합대책」 — 1주택자 보증비율 70/80% (2027.1.1)</li>
+        <li><b>금융위원회</b> 2025.10.15 「주택시장 안정화를 위한 대출수요 관리 방안」 및 주요정책문답 — 전세대출 DSR 이자만 반영 — <a href="https://www.fsc.go.kr/po020201/85518">fsc.go.kr</a></li>
+        <li><b>금융위원회</b> 2025.9.7 「대출수요 추가 관리 방안」 FAQ — 1주택자 전세대출 한도 2억 원 일원화</li>
+        <li><b>SGI서울보증</b> 2025.5.27 보도자료(유주택자 대출비율 60% 초과 시 총부채원리금 40% 적용, 2025.6.11 시행, 보증비율 90%) — 연합뉴스 보도 <a href="https://www.yna.co.kr/view/AKR20250527076400002">yna.co.kr</a></li>
+        <li><b>우리은행</b> 「우리스마트전세론(서울보증)」 상품 안내 — 금융비용부담율 계산식, 신용평점 구간별 한도</li>
+        <li><b>전국은행연합회</b> 스트레스 금리 공시 (공시일 2026.12.31, 적용 2027.1.1~6.30 · 기타대출 1.50%, 수도권·규제지역 주담대 3.0%, 지방 주담대 0.75%) — <a href="https://portal.kfb.or.kr/compare/stress_loan.php">portal.kfb.or.kr</a></li>
+        <li><b>금융감독원</b> 은행업감독업무시행세칙 별표18 〈표 3〉 — DSR 부채산정방식(전세자금대출 원금 불포함), 2026.12.11 개정 예고안(DSR 소득 산정, 2027.1.25 예정)</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>확인하지 못한 것</h2>
+        <span class="hint">공개자료 한계</span>
+      </div>
+      <div class="note">
+        <ul>
+          <li>SGI 내규 원문(1주택 총부채원리금 산정 시 원금 4년 분할, 2027년 보증비율 적용 기준일)은 공개 자료에서 확인하지 못했습니다.</li>
+          <li>2027.1.1부터 적용되는 1주택자 보증비율 70/80%가 은행 대출 한도 산식에 반영되는지 여부는 KB·IBK 공시에서 확인되지 않았습니다.</li>
+          <li>SGI 자체 전세대출보증의 보증금 상한(비아파트 10억 등)은 <b>전세금보장신용보험(반환보증)</b>의 가입 한도이며, 이 대출보증 계산기에는 넣지 않았습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var REGIONS = [
+    { id: 'cap', label: '수도권·규제지역', gNone: 80, gOne: 70 },
+    { id: 'etc', label: '그 외 지역', gNone: 90, gOne: 80 }
+  ];
+  var HOUSES = [
+    { id: 'none', label: '무주택' },
+    { id: 'one', label: '1주택' }
+  ];
+  var TYPES = [
+    { id: 'apt', label: '아파트' },
+    { id: 'other', label: '연립·다세대·오피스텔' },
+    { id: 'single', label: '단독·다가구' }
+  ];
+  var CREDITS = [
+    { id: '50000', label: '5억 · KCB 805·NICE 820 동시' },
+    { id: '40000', label: '4억 · KCB 710·NICE 775 동시' },
+    { id: '30000', label: '3억 · KCB 805 또는 NICE 820' },
+    { id: '20000', label: '2억 · KCB 655 또는 NICE 740' },
+    { id: '15000', label: '1.5억 · KCB 550 또는 NICE 545' },
+    { id: '0', label: '신용평점 미달 · 취급 불가' }
+  ];
+  var QUICK = [
+    { label: '신잔액12 4.78%', rate: 4.78 },
+    { label: '신잔액6 4.94%', rate: 4.94 },
+    { label: '신규6 4.98%', rate: 4.98 },
+    { label: '든든 2년고정 5.05%', rate: 5.05 }
+  ];
+  var DEBT_KINDS = [
+    { kind: 'mortgage', name: '주택담보대출', rate: 5.52, months: 360, mode: 'pi', note: '원리금균등 · 30년 기본' },
+    { kind: 'credit', name: '신용대출', rate: 5.52, months: 60, mode: 'pi', note: '원금 5년 분할 + 이자' },
+    { kind: 'minus', name: '마이너스통장', rate: 5.52, months: 60, mode: 'pi', note: '한도 기준 5년 분할 + 이자' },
+    { kind: 'officetel', name: '오피스텔·비주택', rate: 5.32, months: 96, mode: 'pi', note: '원금 8년 분할 + 이자' },
+    { kind: 'capital', name: '캐피탈·자동차', rate: 6.50, months: 60, mode: 'pi', note: '원리금균등 · 5년 기본' },
+    { kind: 'cardloan', name: '카드론 (장기카드)', rate: 12.90, months: 36, mode: 'pi', note: '약정 3년 분할 기준' },
+    { kind: 'cashadv', name: '현금서비스 (단기)', rate: 15.90, months: 12, mode: 'pi', note: '1년 실제 상환액' },
+    { kind: 'jeonse', name: '전세대출', rate: 4.78, months: 24, mode: 'interest', note: '원금 제외 · 이자만 반영' },
+    { kind: 'insloan', name: '보험약관대출', rate: 5.00, months: 12, mode: 'interest', note: '원금 제외 · 이자만 반영' },
+    { kind: 'etc', name: '기타대출', rate: 5.52, months: 60, mode: 'pi', note: '원금 5년 분할 + 이자' }
+  ];
+
+  var P = 'sgijs27.';
+  function save(k, v) { try { localStorage.setItem(P + k, String(v)); } catch (e) {} }
+  function load(k, d) {
+    try { var v = localStorage.getItem(P + k); return v === null ? d : v; } catch (e) { return d; }
+  }
+
+  function makeDefaultDebts() {
+    return DEBT_KINDS.map(function (dk) {
+      return { kind: dk.kind, name: dk.name, amt: 0, rate: dk.rate, months: dk.months, mode: dk.mode, note: dk.note };
+    });
+  }
+  function ensureFixedDebts(raw) {
+    var base = makeDefaultDebts();
+    if (!Array.isArray(raw)) return base;
+    var byKind = {};
+    raw.forEach(function (d) {
+      if (d && d.kind) byKind[d.kind] = d;
+    });
+    return base.map(function (b) {
+      var old = byKind[b.kind];
+      if (!old) return b;
+      return {
+        kind: b.kind,
+        name: b.name,
+        amt: Math.max(0, n(old.amt)),
+        rate: n(old.rate) > 0 ? n(old.rate) : b.rate,
+        months: n(old.months) > 0 ? Math.round(n(old.months)) : b.months,
+        mode: b.mode,
+        note: b.note
+      };
+    });
+  }
+  function saveDebts() {
+    save('debts', JSON.stringify(S.debts));
+  }
+  function debtAnnual(d) {
+    var amt = Math.max(0, n(d.amt));
+    if (amt <= 0) return { interest: 0, pi: 0 };
+    var r = Math.max(0, n(d.rate)) / 100;
+    var interest = amt * r;
+    if (d.mode === 'interest') return { interest: interest, pi: interest };
+    var m = Math.max(1, Math.round(n(d.months)));
+    if (d.kind === 'mortgage' || d.kind === 'capital' || d.kind === 'cardloan' || d.kind === 'cashadv') {
+      var rm = r / 12;
+      var pmt = rm > 0 ? amt * rm * Math.pow(1 + rm, m) / (Math.pow(1 + rm, m) - 1) : amt / m;
+      return { interest: interest, pi: Math.max(interest, pmt * Math.min(12, m)) };
+    }
+    var yrs = Math.max(1, m / 12);
+    return { interest: interest, pi: interest + amt / yrs };
+  }
+  function debtsTotals() {
+    var ti = 0, tp = 0;
+    S.debts.forEach(function (d) {
+      var a = debtAnnual(d);
+      ti += a.interest;
+      tp += a.pi;
+    });
+    return { interest: ti, pi: tp };
+  }
+
+  var S = {
+    tab: 'calc',
+    region: 'cap',
+    house: 'none',
+    type: 'apt',
+    income: 6000,
+    deposit: 30000,
+    rate: 5.21,
+    credit: '50000',
+    price: 0,
+    senior: 0,
+    exInt: 0,
+    exPi: 0,
+    debts: makeDefaultDebts(),
+    nonRes: false,
+    regApt: false,
+    checkAmt: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function n(v) { var x = Number(v); return isFinite(x) ? x : 0; }
+  function comma(v) { return String(Math.round(n(v))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function parseNum(str) {
+    var s = String(str).replace(/[^0-9.]/g, '');
+    var dot = s.indexOf('.');
+    if (dot >= 0) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    return s === '' ? 0 : Number(s);
+  }
+  function won(v) {
+    var m = Math.round(n(v));
+    if (m <= 0) return '0원';
+    if (m >= 10000) {
+      var e = Math.floor(m / 10000), r = m % 10000;
+      return e + '억' + (r === 0 ? '' : ' ' + comma(r) + '만');
+    }
+    return comma(m) + '만원';
+  }
+  function wonShort(v) {
+    var m = Math.round(n(v));
+    if (m >= 10000) {
+      var e = Math.floor(m / 10000), r = m % 10000;
+      return e + '억' + (r === 0 ? '' : ' ' + comma(r) + '만');
+    }
+    return comma(m) + '만';
+  }
+  function wonUnit(v) {
+    var m = Math.round(n(v));
+    if (m <= 0) return '0원';
+    if (m < 10000) return comma(m) + '만원';
+    return won(m);
+  }
+
+  function regionOf(id) {
+    for (var k = 0; k < REGIONS.length; k++) if (REGIONS[k].id === id) return REGIONS[k];
+    return REGIONS[0];
+  }
+  function creditLabel(id) {
+    for (var k = 0; k < CREDITS.length; k++) if (CREDITS[k].id === String(id)) return CREDITS[k].label;
+    return '';
+  }
+
+  /* ===== 계산 ===== */
+  function compute() {
+    var inc = n(S.income);
+    var dep = n(S.deposit);
+    var rate = n(S.rate);
+    var r = rate / 100;
+    var manualOn = n(S.exInt) > 0 || n(S.exPi) > 0;
+    var dt = debtsTotals();
+    var exInt = manualOn ? n(S.exInt) : dt.interest;
+    var exPi = manualOn ? Math.max(n(S.exPi), exInt) : Math.max(dt.pi, exInt);
+    var creditCap = n(S.credit);
+
+    var Lint = r > 0 ? Math.max(0, (0.4 * inc - exInt) / r) : 0;
+    var Lpi = r > 0 ? Math.max(0, (0.4 * inc - exPi) / (0.25 + r)) : 0;
+    var th = 0.6 * dep;
+    var Lsgi, sgiMode;
+    if (S.house === 'one') {
+      if (Lint <= th) {
+        Lsgi = Lint;
+        sgiMode = '이자 기준 · 대출비율 60% 이하';
+      } else if (Lpi >= th) {
+        Lsgi = Lpi;
+        sgiMode = '1주택 대출비율 60% 초과 → 총부채원리금 기준(원금 4년 분할)';
+      } else {
+        Lsgi = th;
+        sgiMode = '대출비율 60%(' + wonShort(th) + ')에서 이자 기준으로 통과';
+      }
+    } else {
+      Lsgi = Lint;
+      sgiMode = '이자 기준';
+    }
+
+    var items = [];
+    items.push({ id: 'sgi', name: 'SGI 금융비용부담률 40%', sub: sgiMode, value: Lsgi });
+    items.push({ id: 'dep', name: '보증금의 80%', sub: 'KB스타 전세자금대출(SGI) 공시', value: 0.8 * dep });
+    items.push({ id: 'credit', name: '신용평점 구간 한도', sub: creditLabel(S.credit), value: creditCap });
+    if (S.house === 'one') {
+      items.push({ id: 'one3', name: '1주택 최대 3억', sub: '부부합산 1주택', value: 30000 });
+      if (S.region === 'cap') {
+        items.push({ id: 'one2', name: '1주택 · 수도권·규제 최대 2억', sub: '2025.9.8 이후 계약', value: 20000 });
+      }
+    }
+    if (n(S.price) > 0) {
+      items.push({
+        id: 'price',
+        name: '선순위 + 대출 ≤ 시세 80%',
+        sub: '시세 ' + comma(S.price) + '만 × 80% − 선순위 ' + comma(S.senior) + '만',
+        value: Math.max(0, 0.8 * n(S.price) - n(S.senior))
+      });
+    }
+    var dsrLimit = null;
+    if (S.house === 'one' && S.region === 'cap') {
+      dsrLimit = Math.max(0, (0.4 * inc - exPi) / ((rate + 1.5) / 100));
+      items.push({
+        id: 'dsr',
+        name: '정부 DSR 40%',
+        sub: '1주택 · 수도권·규제 · 이자 + 스트레스 1.5%p',
+        value: dsrLimit
+      });
+    }
+
+    var best = items[0];
+    for (var k = 1; k < items.length; k++) if (items[k].value < best.value) best = items[k];
+    var maxLoan = Math.max(0, best.value);
+
+    var warns = [];
+    if (S.type === 'single') warns.push('단독·다가구는 SGI 전세대출보증 취급 대상이 아닙니다(아파트·연립·다세대·주거용 오피스텔만 가능).');
+    if (S.house === 'one' && S.nonRes) warns.push('비거주 1주택자(수도권·규제지역 아파트 보유 + 임대 중 + 부부 모두 실거주 이력 없음)는 2027.1.1부터 보증 신규 취급·만기 연장이 원칙 제한됩니다. 실거주 예정·보증금 미반환 등 예외 사유가 있으면 은행에 증빙하세요.');
+    if (S.house === 'one' && S.regApt) warns.push('2020.7.10 이후 투기지역·투기과열지구에서 취득 당시 3억 원을 초과한 아파트는 대출 대상에서 제외됩니다(실수요 예외 없음).');
+    if (S.type === 'other' && n(S.price) > 0 && (n(S.senior) + dep) > 0.9 * n(S.price)) {
+      warns.push('연립·다세대는 [선순위 설정최고액 + 임차보증금] 합계(' + comma(n(S.senior) + dep) + '만)가 시세의 90%(' + comma(0.9 * n(S.price)) + '만) 이내여야 취급 가능합니다.');
+    }
+    if (maxLoan < 500) warns.push('산출 한도가 최소 취급 금액(500만 원) 미만입니다.');
+
+    var blocked = S.type === 'single' || (S.house === 'one' && S.nonRes) || (S.house === 'one' && S.regApt);
+    var blockReason = '';
+    if (S.type === 'single') blockReason = '단독·다가구는 SGI 취급 대상 아님';
+    else if (S.house === 'one' && S.nonRes) blockReason = '비거주 1주택자 — 신규·만기연장 원칙 제한';
+    else if (S.house === 'one' && S.regApt) blockReason = '3억 초과 규제아파트 취득자 — 대상 제외';
+
+    return {
+      inc: inc, dep: dep, rate: rate, exInt: exInt, exPi: exPi,
+      Lint: Lint, Lpi: Lpi, sgiMode: sgiMode, dsrLimit: dsrLimit,
+      items: items, binding: best, maxLoan: maxLoan,
+      warns: warns, blocked: blocked, blockReason: blockReason
+    };
+  }
+
+  /* ===== UI 헬퍼 ===== */
+  function chips(el, list, cur, onPick) {
+    el.innerHTML = '';
+    list.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = it.label;
+      b.setAttribute('aria-pressed', cur() === it.id ? 'true' : 'false');
+      b.addEventListener('click', function () { onPick(it.id); });
+      el.appendChild(b);
+    });
+  }
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    setTimeout(function () { t.classList.remove('on'); }, 1700);
+  }
+  function setTab(name) {
+    S.tab = name;
+    var map = { calc: ['tabCalc', 'paneCalc'], why: ['tabWhy', 'paneWhy'], ref: ['tabRef', 'paneRef'] };
+    Object.keys(map).forEach(function (k) {
+      var on = k === name;
+      $(map[k][0]).setAttribute('aria-selected', on ? 'true' : 'false');
+      $(map[k][1]).classList.toggle('hidden', !on);
+    });
+  }
+
+  function paintBar(bar, pc, val, cap) {
+    bar.querySelector('i').style.width = Math.min(100, Math.max(0, (val / (cap * 1.4)) * 100)) + '%';
+    var over = val > cap + 0.05;
+    bar.classList.toggle('over', over);
+    pc.textContent = val.toFixed(1) + '%';
+    pc.classList.toggle('over', over);
+  }
+
+  var BADGE = {
+    sgi: '금융비용부담률 40%',
+    dep: '보증금 80%',
+    credit: '신용평점 한도',
+    one3: '1주택 3억',
+    one2: '1주택 2억',
+    price: '시세 80%',
+    dsr: 'DSR 40%'
+  };
+
+  function stampTax(loan) {
+    if (loan <= 0) return 0;
+    if (loan <= 5000) return 0;
+    if (loan <= 10000) return 3.5;
+    if (loan <= 100000) return 7.5;
+    return 17.5;
+  }
+
+  function renderDebts() {
+    var box = $('debtList');
+    if (!box) return;
+    box.innerHTML = '';
+    S.debts.forEach(function (d, idx) {
+      var a = debtAnnual(d);
+      var item = document.createElement('div');
+      item.className = 'debt-item' + (n(d.amt) > 0 ? ' active' : '');
+
+      var top = document.createElement('div');
+      top.className = 'debt-top';
+      var title = document.createElement('span');
+      title.className = 'd-title';
+      title.textContent = d.name;
+      var res = document.createElement('span');
+      res.className = 'd-res' + (n(d.amt) > 0 ? '' : ' empty');
+      res.textContent = n(d.amt) > 0
+        ? '연 이자 ' + wonShort(a.interest) + ' · 원리금 ' + wonShort(a.pi)
+        : d.note;
+      top.appendChild(title);
+      top.appendChild(res);
+
+      var row = document.createElement('div');
+      row.className = 'debt-row-inputs';
+
+      function mkField(val, unit, ph, isSub, mode, onInput) {
+        var f = document.createElement('div');
+        f.className = 'field' + (isSub ? ' sub-field' : '');
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.inputMode = mode;
+        inp.placeholder = ph;
+        inp.value = val;
+        inp.addEventListener('input', onInput);
+        var u = document.createElement('span');
+        u.className = 'unit';
+        u.textContent = unit;
+        f.appendChild(inp);
+        f.appendChild(u);
+        return f;
+      }
+
+      row.appendChild(mkField(n(d.amt) > 0 ? comma(d.amt) : '', '만', '0', false, 'numeric', function () {
+        var v = parseNum(this.value);
+        this.value = v === 0 ? '' : comma(v);
+        S.debts[idx].amt = v;
+        saveDebts();
+        updateDebtRowUI(item, res, S.debts[idx]);
+        renderCalc(true);
+      }));
+      row.appendChild(mkField(String(d.rate), '%', String(d.rate), true, 'decimal', function () {
+        var s = this.value.replace(/[^0-9.]/g, '');
+        var parts = s.split('.');
+        if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+        this.value = s.slice(0, 6);
+        S.debts[idx].rate = parseNum(this.value);
+        saveDebts();
+        updateDebtRowUI(item, res, S.debts[idx]);
+        renderCalc(true);
+      }));
+      row.appendChild(mkField(String(d.months), '개월', String(d.months), true, 'numeric', function () {
+        var v = Math.max(1, Math.round(parseNum(this.value)));
+        this.value = this.value === '' ? '' : String(v);
+        S.debts[idx].months = this.value === '' ? d.months : v;
+        saveDebts();
+        updateDebtRowUI(item, res, S.debts[idx]);
+        renderCalc(true);
+      }));
+
+      item.appendChild(top);
+      item.appendChild(row);
+      box.appendChild(item);
+    });
+  }
+  function updateDebtRowUI(item, res, d) {
+    var a = debtAnnual(d);
+    item.classList.toggle('active', n(d.amt) > 0);
+    if (n(d.amt) > 0) {
+      res.className = 'd-res';
+      res.textContent = '연 이자 ' + wonShort(a.interest) + ' · 원리금 ' + wonShort(a.pi);
+    } else {
+      res.className = 'd-res empty';
+      res.textContent = d.note;
+    }
+  }
+
+  /* ===== 메인 렌더 ===== */
+  function renderCalc(skipDebts) {
+    chips($('regionChips'), REGIONS, function () { return S.region; }, function (id) {
+      S.region = id; save('region', id); renderCalc();
+    });
+    chips($('houseChips'), HOUSES, function () { return S.house; }, function (id) {
+      S.house = id; save('house', id); renderCalc();
+    });
+    chips($('typeChips'), TYPES, function () { return S.type; }, function (id) {
+      S.type = id; save('type', id); renderCalc();
+    });
+    // quick rate chips: set rate
+    var qbox = $('quickRateChips');
+    qbox.innerHTML = '';
+    QUICK.forEach(function (q) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = q.label;
+      b.setAttribute('aria-pressed', String(n(S.rate) === q.rate));
+      b.addEventListener('click', function () {
+        S.rate = q.rate;
+        $('rate').value = String(q.rate);
+        save('rate', String(q.rate));
+        renderCalc();
+      });
+      qbox.appendChild(b);
+    });
+
+    $('oneHouseWrap').classList.toggle('hidden', S.house !== 'one');
+    $('nonResToggle').setAttribute('aria-checked', S.nonRes ? 'true' : 'false');
+    $('regAptToggle').setAttribute('aria-checked', S.regApt ? 'true' : 'false');
+
+    var r = compute();
+    var reg = regionOf(S.region);
+    var guar = S.house === 'one' ? reg.gOne : reg.gNone;
+    var rgh = $('regionGuarHint');
+    if (rgh) {
+      rgh.textContent = '보증비율 ' + guar + '% · ' + ((S.house === 'one' && S.region === 'cap') ? '정부 DSR 40% 적용' : '정부 DSR 미적용');
+    }
+    var dh = $('depHint');
+    if (dh) {
+      dh.textContent = r.dep > 0
+        ? (S.house === 'one' ? '80% ' + wonShort(0.8 * r.dep) + ' · 60% ' + wonShort(0.6 * r.dep) : '80% = ' + wonShort(0.8 * r.dep))
+        : '';
+    }
+    if (!skipDebts) renderDebts();
+    var manualOn = n(S.exInt) > 0 || n(S.exPi) > 0;
+    var dsTxt = $('debtSumText');
+    if (dsTxt) {
+      dsTxt.textContent = (manualOn ? '[직접입력 우선] ' : '') + '연 이자 ' + wonUnit(r.exInt) + ' · 연 원리금 ' + wonUnit(r.exPi);
+    }
+
+    if (r.blocked) {
+      $('maxLoan').textContent = '취급 제한';
+      $('bindText').textContent = r.blockReason;
+      $('heroBadge').textContent = '취급 제한';
+    } else {
+      $('maxLoan').textContent = won(Math.floor(r.maxLoan));
+      $('bindText').textContent = r.maxLoan > 0
+        ? r.binding.name + '에서 결정 — ' + (r.binding.sub || '')
+        : '소득·기존 부채·상한을 넣어 주세요';
+      $('heroBadge').textContent = BADGE[r.binding.id] || r.binding.name;
+    }
+
+    var loan = r.maxLoan;
+    var monthly = loan * (r.rate / 100) / 12;
+    var annual = loan * (r.rate / 100);
+    $('heroMonthly').textContent = wonUnit(monthly);
+    $('heroSelf').textContent = wonUnit(Math.max(0, r.dep - loan));
+    $('heroAnnual').textContent = wonUnit(annual);
+    $('heroGuar').textContent = guar + '%';
+
+    // warnings
+    var wc = $('warnCard');
+    if (r.warns.length) {
+      wc.classList.remove('hidden');
+      $('warnList').innerHTML = '';
+      r.warns.forEach(function (w) {
+        var li = document.createElement('li');
+        li.textContent = w;
+        $('warnList').appendChild(li);
+      });
+      $('warnHint').textContent = r.blocked ? '취급 제한' : '확인 필요';
+    } else {
+      wc.classList.add('hidden');
+    }
+
+    // limits
+    var limBox = $('limits');
+    limBox.innerHTML = '';
+    r.items.forEach(function (it) {
+      var d = document.createElement('div');
+      d.className = 'lim' + (it.id === r.binding.id ? ' bind' : '');
+      var nm = document.createElement('span');
+      nm.className = 'n';
+      nm.innerHTML = it.name + (it.id === r.binding.id ? '<span class="tag">결정</span>' : '') +
+        (it.sub ? '<small>' + it.sub + '</small>' : '');
+      var v = document.createElement('span');
+      v.className = 'v';
+      v.textContent = won(Math.floor(it.value));
+      d.appendChild(nm); d.appendChild(v);
+      limBox.appendChild(d);
+    });
+
+    var capText = '금융비용부담률 40% = (기존 대출 이자 + 새 전세대출 이자) ÷ 연소득. 한도 = (연소득 × 40% − 기존 이자) ÷ 금리.';
+    if (S.house === 'one') {
+      capText += ' 1주택은 대출금이 전세보증금의 60%(' + wonShort(0.6 * r.dep) + ')를 넘으면 총부채원리금 기준(원금 4년 분할 + 이자)으로 다시 계산합니다.';
+      capText += S.region === 'cap' ? ' 수도권·규제지역이면 정부 DSR 40%(이자 + 스트레스 1.5%p)도 함께 봅니다.' : ' 임차 주택이 그 외 지역이면 정부 DSR은 미적용입니다.';
+    } else {
+      capText += ' 무주택자는 정부 DSR 미적용(보증기관 심사만).';
+    }
+    $('limitCap').textContent = capText;
+
+    // 예상 조건
+    var rows = [];
+    rows.push(['월 이자', wonUnit(monthly) + ' (약정 ' + r.rate + '%)']);
+    rows.push(['연 이자', wonUnit(annual)]);
+    rows.push(['2년 총 이자', wonUnit(annual * 2) + ' (계약 2년 가정)']);
+    var selfFund = Math.max(0, r.dep - loan);
+    rows.push(['필요 자기자금', wonUnit(selfFund) + (r.dep > 0 ? ' (보증금의 ' + (selfFund / r.dep * 100).toFixed(1) + '%)' : '')]);
+    rows.push(['보증료 (차주 부담)', '0원 · 은행 부담']);
+    var st = stampTax(loan);
+    rows.push(['부대비용', wonUnit(st + 3) + ' (인지세 ' + wonUnit(st) + ' + 질권통지 3만원)']);
+    rows.push(['적용 보증비율', guar + '% (' + (S.house === 'one' ? '1주택' : '무주택') + ' · ' + reg.label + ')']);
+    var over60f = S.house === 'one' && r.dep > 0 && loan / r.dep > 0.6;
+    var sgiNow = r.inc > 0 ? ((over60f ? r.exPi + loan / 4 + annual : r.exInt + annual) / r.inc * 100) : 0;
+    rows.push([over60f ? '총부채원리금 비율(한도 적용)' : '금융비용부담률(한도 적용)', r.inc > 0 ? sgiNow.toFixed(1) + '% / 40%' : '-']);
+    var condBox = $('condRows');
+    condBox.innerHTML = '';
+    rows.forEach(function (rw) {
+      var d = document.createElement('div');
+      d.className = 'kv';
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = rw[0];
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = rw[1];
+      d.appendChild(k); d.appendChild(v);
+      condBox.appendChild(d);
+    });
+    $('condHint').textContent = wonShort(loan) + ' 기준';
+
+    // 검산
+    var amt = (S.checkAmt === null || S.checkAmt === undefined || S.checkAmt === '') ? Math.floor(loan) : n(S.checkAmt);
+    if (document.activeElement !== $('checkAmt')) $('checkAmt').value = comma(amt);
+
+    var over60 = S.house === 'one' && r.dep > 0 && amt / r.dep > 0.6;
+    var sgiPct;
+    if (over60) {
+      $('sgiNm').textContent = '원리금 40%';
+      sgiPct = r.inc > 0 ? ((r.exPi + amt / 4 + amt * (r.rate / 100)) / r.inc) * 100 : 0;
+    } else {
+      $('sgiNm').textContent = '이자 40%';
+      sgiPct = r.inc > 0 ? ((r.exInt + amt * (r.rate / 100)) / r.inc) * 100 : 0;
+    }
+    paintBar($('sgiBar'), $('sgiPc'), sgiPct, 40);
+
+    var showDsr = (S.house === 'one' && S.region === 'cap');
+    $('dsrRow').classList.toggle('hidden', !showDsr);
+    var dsrPct = 0;
+    if (showDsr) {
+      dsrPct = r.inc > 0 ? ((r.exPi + amt * ((r.rate + 1.5) / 100)) / r.inc) * 100 : 0;
+      paintBar($('dsrBar'), $('dsrPc'), dsrPct, 40);
+    }
+    $('verdictCap').textContent =
+      won(amt) + ' 실행 시 ' + (over60 ? '총부채원리금 비율' : '금융비용부담률') + ' ' + sgiPct.toFixed(1) + '%' +
+      (sgiPct <= 40 ? ' (40% 이내 통과)' : ' (40% 초과 — 한도 초과)') +
+      (showDsr ? ' · DSR ' + dsrPct.toFixed(1) + '%' + (dsrPct <= 40 ? ' 통과' : ' 초과') : '') +
+      ' · 월 이자 ' + wonUnit(amt * (r.rate / 100) / 12);
+
+    window.__last = r;
+    window.__checkAmt = amt;
+  }
+
+  /* ===== 복사 ===== */
+  function summaryText() {
+    var r = window.__last;
+    if (!r) return '';
+    var reg = regionOf(S.region);
+    var L = [];
+    L.push('[서울보증(SGI) 전세대출 한도 · 2027.1.1 기준]');
+    L.push('지역: ' + reg.label + ' / 보유: ' + (S.house === 'one' ? '1주택' : '무주택') + ' / 유형: ' + S.type);
+    L.push('연소득: ' + comma(r.inc) + '만원 (본인 소득만) / 전세보증금: ' + comma(r.dep) + '만원');
+    L.push('가정금리: ' + r.rate + '% / 기존 대출 이자 ' + comma(r.exInt) + '만원 · 원리금 ' + comma(r.exPi) + '만원');
+    r.items.forEach(function (it) { L.push('- ' + it.name + ': ' + won(Math.floor(it.value))); });
+    if (r.blocked) L.push('▶ 취급 제한: ' + r.blockReason);
+    else L.push('▶ 최종 한도: ' + won(Math.floor(r.maxLoan)) + ' (' + r.binding.name + ')');
+    var monthly = r.maxLoan * (r.rate / 100) / 12;
+    L.push('▶ 월 이자 ' + wonUnit(monthly) + ' · 연 이자 ' + wonUnit(monthly * 12) + ' · 필요 자기자금 ' + wonUnit(Math.max(0, r.dep - r.maxLoan)));
+    L.push('▶ 보증료 고객 0원(은행 부담) · 질권통지 3만원 + 인지세 ' + wonUnit(stampTax(r.maxLoan)));
+    return L.join('\n');
+  }
+
+  function showFallback(txt) {
+    var fb = $('fallback');
+    fb.innerHTML = '';
+    var lines = String(txt).split('\n');
+    lines.forEach(function (line, i) {
+      if (i > 0) fb.appendChild(document.createTextNode('\n'));
+      if (line.indexOf('최종 한도:') >= 0 || line.indexOf('취급 제한:') >= 0) {
+        var sp = document.createElement('span');
+        sp.className = 'fb-max';
+        sp.textContent = line;
+        fb.appendChild(sp);
+      } else {
+        fb.appendChild(document.createTextNode(line));
+      }
+    });
+    fb.style.display = 'block';
+    fb.style.userSelect = 'text';
+    fb.style.webkitUserSelect = 'text';
+  }
+
+  $('copyBtn').addEventListener('click', function () {
+    var txt = summaryText();
+    showFallback(txt);
+    var fb = $('fallback');
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(fb);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+    showToast('아래 요약 글을 길게 눌러 복사하세요');
+  });
+
+  /* ===== 이벤트 연결 ===== */
+  $('tabCalc').addEventListener('click', function () { setTab('calc'); });
+  $('tabWhy').addEventListener('click', function () { setTab('why'); });
+  $('tabRef').addEventListener('click', function () { setTab('ref'); });
+
+  function bindMoney(id, key) {
+    $(id).addEventListener('input', function () {
+      var v = parseNum(this.value);
+      this.value = v === 0 ? '' : comma(v);
+      S[key] = v;
+      save(key, v);
+      renderCalc();
+    });
+  }
+  function bindDec(id, key) {
+    $(id).addEventListener('input', function () {
+      var v = this.value.replace(/[^0-9.]/g, '');
+      var parts = v.split('.');
+      if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+      this.value = v.slice(0, 6);
+      S[key] = parseNum(this.value);
+      save(key, this.value);
+      renderCalc();
+    });
+  }
+
+  bindMoney('income', 'income');
+  bindMoney('deposit', 'deposit');
+  bindMoney('price', 'price');
+  bindMoney('senior', 'senior');
+  bindMoney('exInt', 'exInt');
+  bindMoney('exPi', 'exPi');
+  bindDec('rate', 'rate');
+
+  $('credit').addEventListener('change', function () { S.credit = this.value; save('credit', S.credit); renderCalc(); });
+
+  $('checkAmt').addEventListener('input', function () {
+    var v = parseNum(this.value);
+    this.value = comma(v);
+    S.checkAmt = v;
+    renderCalc();
+  });
+
+  function bindToggle(id, key) {
+    var el = $(id);
+    function flip() {
+      S[key] = !S[key];
+      save(key, S[key] ? '1' : '0');
+      renderCalc();
+    }
+    el.addEventListener('click', flip);
+    el.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+  }
+  bindToggle('nonResToggle', 'nonRes');
+  bindToggle('regAptToggle', 'regApt');
+
+  /* ===== 초기 로드 ===== */
+  var creditSel = $('credit');
+  creditSel.innerHTML = '';
+  CREDITS.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.label;
+    creditSel.appendChild(o);
+  });
+
+  S.region = load('region', 'cap');
+  S.house = load('house', 'none');
+  S.type = load('type', 'apt');
+  S.income = parseNum(load('income', 6000));
+  S.deposit = parseNum(load('deposit', 30000));
+  S.rate = parseNum(load('rate', '5.21'));
+  S.credit = load('credit', '50000');
+  S.price = parseNum(load('price', 0));
+  S.senior = parseNum(load('senior', 0));
+  S.exInt = parseNum(load('exInt', 0));
+  S.exPi = parseNum(load('exPi', 0));
+  try {
+    var rawDebts = JSON.parse(load('debts', 'null'));
+    S.debts = ensureFixedDebts(rawDebts);
+  } catch (e) {
+    S.debts = makeDefaultDebts();
+  }
+  S.nonRes = load('nonRes', '0') === '1';
+  S.regApt = load('regApt', '0') === '1';
+  if (S.exInt > 0 || S.exPi > 0) {
+    var md = $('manualDebtDetails');
+    if (md) md.open = true;
+  }
+
+  $('income').value = comma(S.income);
+  $('deposit').value = comma(S.deposit);
+  $('price').value = S.price ? comma(S.price) : '';
+  $('senior').value = S.senior ? comma(S.senior) : '';
+  $('exInt').value = S.exInt ? comma(S.exInt) : '';
+  $('exPi').value = S.exPi ? comma(S.exPi) : '';
+  $('rate').value = String(S.rate);
+  creditSel.value = String(S.credit);
+
+  setTab('calc');
+  renderCalc();
+})();
+</script>
+</body>
+</html>
