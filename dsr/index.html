@@ -757,7 +757,7 @@
       </div>
 
       <div class="row">
-        <div class="label">지역</div>
+        <div class="label">지역 <span class="sub" id="regionLtvHint" style="font-weight:700;color:var(--input-tx,#0F2957)"></span></div>
         <div class="chips" id="regionChips"></div>
       </div>
 
@@ -895,12 +895,9 @@
         <span class="sw" aria-hidden="true"></span>
       </div>
 
-      <div class="toggle-row" id="kb3eokToggle" role="switch" aria-checked="true" tabindex="0">
-        <div>
-          <span class="t-txt">KB 주택구입 3억 원 한도 적용</span>
-          <span class="t-sub">집단대출·기금·보금자리론·증액없는 대환은 끄세요</span>
-        </div>
-        <span class="sw" aria-hidden="true"></span>
+      <div class="row" id="kb3eokWrap" style="margin-top:10px">
+        <div class="label">KB 주택구입 한도 <span class="sub">기금·보금자리·집단대출·대환은 3억 초과</span></div>
+        <div class="chips" id="kb3eokChips"></div>
       </div>
 
       <div class="grid2" style="margin-top:12px">
@@ -1650,7 +1647,8 @@
     $('kbRateQuickWrap').classList.toggle('hidden', !isMort);
     $('futureIncomeToggle').classList.toggle('hidden', !isMort);
     $('futureAgeWrap').classList.toggle('hidden', !(isMort && S.futureIncome));
-    $('kb3eokToggle').classList.toggle('hidden', !isMort);
+    $('kb3eokWrap').classList.toggle('hidden', !isMort);
+    $('regionLtvHint').classList.toggle('hidden', !isMort);
     $('dtiRow').classList.toggle('hidden', !isMort);
     $('creditWrap').classList.toggle('hidden', isMort);
     $('creditOver100Toggle').classList.toggle('hidden', isMort);
@@ -1700,11 +1698,23 @@
       $('fixedRatioHint').textContent = '만기 대비 ' + sharePct + '%';
     }
 
+    chips($('kb3eokChips'), [
+      { id: '1', label: 'KB 3억 이내' },
+      { id: '0', label: '3억 초과 (해제)' }
+    ], function () { return S.kb3eok ? '1' : '0'; }, function (id) {
+      S.kb3eok = id === '1'; save('kb3eok', id);
+      renderCalc();
+    });
+
     $('creditOver100Toggle').setAttribute('aria-checked', S.creditOver100 ? 'true' : 'false');
-    $('kb3eokToggle').setAttribute('aria-checked', S.kb3eok ? 'true' : 'false');
     $('futureIncomeToggle').setAttribute('aria-checked', S.futureIncome ? 'true' : 'false');
 
     var r = compute();
+
+    if (isMort) {
+      var ltvAmtNow = floor100(n(S.price) * (n(S.ltv) / 100));
+      $('regionLtvHint').textContent = 'LTV ' + n(S.ltv) + '% · 한도 ' + won(ltvAmtNow);
+    }
 
     if (isMort && S.futureIncome) {
       var yrsView = (r.months / 12).toFixed(r.months % 12 === 0 ? 0 : 1);
@@ -1953,7 +1963,6 @@
     el.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
   }
   bindToggle('creditOver100Toggle', 'creditOver100');
-  bindToggle('kb3eokToggle', 'kb3eok');
   bindToggle('futureIncomeToggle', 'futureIncome');
 
   $('kbRateMore').addEventListener('change', function () {
