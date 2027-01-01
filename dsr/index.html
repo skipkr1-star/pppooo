@@ -1212,8 +1212,10 @@
     { id: 'minus',    label: '마이너스통장',    short: '+ 마통',          rate: 5.52, months: 60,  amt: 3000,  dsrMode: 'pi',       dtiMode: 'interest', note: '약정한도·5년분할' },
     { id: 'officetel',label: '오피스텔·비주택', short: '+ 오피·비주택',   rate: 5.32, months: 96,  amt: 15000, dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 8년·DTI 이자' },
     { id: 'capital',  label: '캐피탈·자동차',   short: '+ 캐피탈·자동차', rate: 6.50, months: 60,  amt: 2000,  dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 원리금·DTI 이자' },
-    { id: 'cardloan', label: '카드론·현금',     short: '+ 카드론',        rate: 12.9, months: 36,  amt: 1000,  dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 3년·DTI 이자' },
+    { id: 'cardloan', label: '카드론 (장기카드)', short: '+ 카드론',       rate: 12.9, months: 36,  amt: 1000,  dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 3년 이내·DTI 이자' },
+    { id: 'cashsvc',  label: '현금서비스 (단기)', short: '+ 현금서비스',   rate: 15.9, months: 12,  amt: 300,   dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 1년 상환·DTI 이자' },
     { id: 'jeonse',   label: '전세대출',        short: '+ 전세대출',      rate: 4.78, months: 24,  amt: 15000, dsrMode: 'interest', dtiMode: 'interest', note: 'DSR·DTI 이자만' },
+    { id: 'insloan',  label: '보험약관대출',    short: '+ 보험약관',      rate: 5.00, months: 12,  amt: 1000,  dsrMode: 'interest', dtiMode: 'interest', note: '원금 제외·이자만' },
     { id: 'other',    label: '기타대출',        short: '+ 기타',          rate: 5.52, months: 60,  amt: 1000,  dsrMode: 'pi',       dtiMode: 'interest', note: 'DSR 원리금·DTI 이자' }
   ];
 
