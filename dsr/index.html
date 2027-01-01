@@ -780,6 +780,11 @@
         </div>
       </div>
 
+      <div class="row" id="kb3eokWrap" style="margin-bottom:10px">
+        <div class="label">KB 주택구입 한도 <span class="sub">기금·보금자리·집단대출·대환은 3억 초과</span></div>
+        <div class="chips" id="kb3eokChips"></div>
+      </div>
+
       <div class="toggle-row" id="futureIncomeToggle" role="switch" aria-checked="false" tabindex="0">
         <div>
           <span class="t-txt">장래예상소득 적용 (2027.1.1 기준)</span>
@@ -893,11 +898,6 @@
           <span class="t-sub">1억 원 이하일 때는 신용대출 스트레스 금리 미적용</span>
         </div>
         <span class="sw" aria-hidden="true"></span>
-      </div>
-
-      <div class="row" id="kb3eokWrap" style="margin-top:10px">
-        <div class="label">KB 주택구입 한도 <span class="sub">기금·보금자리·집단대출·대환은 3억 초과</span></div>
-        <div class="chips" id="kb3eokChips"></div>
       </div>
 
       <div class="grid2" style="margin-top:12px">
@@ -1222,10 +1222,10 @@
   }
 
   var REGIONS = [
-    { id: 'cap_reg',  label: '수도권·규제',    dti: 40, stress: 3.0,  stage: '3', tiered: true  },
-    { id: 'cap_free', label: '수도권·비규제',  dti: 60, stress: 3.0,  stage: '3', tiered: true  },
-    { id: 'loc_reg',  label: '지방·규제',      dti: 40, stress: 3.0,  stage: '3', tiered: true  },
-    { id: 'loc_free', label: '지방·비규제',    dti: 60, stress: 0.75, stage: '2', tiered: false }
+    { id: 'cap_reg',  label: '수도권·규제',    dti: 40, ltv: 40, stress: 3.0,  stage: '3', tiered: true  },
+    { id: 'cap_free', label: '수도권·비규제',  dti: 60, ltv: 70, stress: 3.0,  stage: '3', tiered: true  },
+    { id: 'loc_reg',  label: '지방·규제',      dti: 40, ltv: 40, stress: 3.0,  stage: '3', tiered: true  },
+    { id: 'loc_free', label: '지방·비규제',    dti: 60, ltv: 70, stress: 0.75, stage: '2', tiered: false }
   ];
 
   var PRODUCTS = [
@@ -1625,7 +1625,9 @@
   function renderCalc() {
     chips($('regionChips'), REGIONS, function () { return S.region; }, function (id) {
       S.region = id; save('region', id);
-      S.dtiCap = regionOf(id).dti; $('dtiCap').value = String(S.dtiCap); save('dtiCap', S.dtiCap);
+      var reg = regionOf(id);
+      S.dtiCap = reg.dti; $('dtiCap').value = String(S.dtiCap); save('dtiCap', S.dtiCap);
+      S.ltv = reg.ltv; $('ltv').value = String(S.ltv); save('ltv', S.ltv);
       S.stressOverride = null; save('stressOverride', '');
       renderCalc();
     });
